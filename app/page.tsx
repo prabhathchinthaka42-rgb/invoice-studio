@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Rocket, Zap, Lock, FileText, CheckCircle2, ArrowRight } from "lucide-react";
+
 
 export const metadata: Metadata = {
   title: "Free Invoice Generator — Create Professional Invoices in Seconds",
@@ -67,17 +70,13 @@ export default function HomePage() {
 
           {/* CTA Buttons */}
           <div className="flex gap-4 justify-center flex-wrap mb-16">
-            <Link
-              href="/app"
-              className="group relative px-8 py-4 bg-white text-slate-900 font-semibold rounded-lg hover:bg-blue-50 transition-all hover:scale-[1.03] shadow-2xl shadow-blue-500/30"
-            >
-              <span className="relative z-10">
-                🚀 Start Creating{" "}
-                <span className="inline-block group-hover:translate-x-1 transition-transform">
-                  →
-                </span>
-              </span>
-            </Link>
+            <Button asChild size="lg" className="h-14 px-8 text-base shadow-2xl shadow-blue-500/30">
+              <Link href="/app" className="group">
+                <Rocket className="w-5 h-5 mr-2" />
+                Start Creating
+                <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+              </Link>
+            </Button>
             <Link
               href="/about"
               className="px-8 py-4 bg-white/5 backdrop-blur-sm text-white border border-white/20 font-semibold rounded-lg hover:bg-white/10 transition-colors"
@@ -101,18 +100,18 @@ export default function HomePage() {
           </div>
 
           {/* Trust indicators */}
-          <div className="flex items-center justify-center gap-8 mt-16 text-sm text-slate-400 flex-wrap">
+          <div className="flex items-center justify-center gap-6 mt-16 text-sm text-slate-400 flex-wrap">
             <div className="flex items-center gap-2">
-              <span className="text-green-400">✓</span> Free to try
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Free to try
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-green-400">✓</span> Sign in to download
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Sign in to download
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-green-400">✓</span> Instant PDF
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Instant PDF
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-green-400">✓</span> Setup in 1 minute
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Setup in 1 minute
             </div>
           </div>
         </section>
@@ -134,7 +133,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">⚡</span>
+                <Zap className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Lightning Fast</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
@@ -145,7 +144,7 @@ export default function HomePage() {
 
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">🔒</span>
+                <Lock className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Privacy First</h3>
               <p className="text-sm text-slate-300 leading-relaxed">
@@ -156,7 +155,7 @@ export default function HomePage() {
 
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">📄</span>
+                <FileText className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Instant PDF</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
@@ -178,12 +177,12 @@ export default function HomePage() {
               <p className="text-slate-300 mb-8 max-w-md mx-auto">
                 No credit card required. Create and preview your invoice for free. Just open the app, set up once, and sign in to download your professional PDF.
               </p>
-              <Link
-                href="/app"
-                className="inline-block px-8 py-4 bg-white text-slate-900 font-semibold rounded-lg hover:bg-blue-50 transition-all hover:scale-105 shadow-2xl shadow-blue-500/30"
-              >
-                🚀 Open Invoice Studio
-              </Link>
+              <Button asChild size="lg" className="h-14 px-8 text-base shadow-2xl shadow-blue-500/30 hover:scale-105 transition-transform">
+                <Link href="/app">
+                  <Rocket className="w-5 h-5 mr-2" />
+                  Open Invoice Studio
+                </Link>
+              </Button>
             </div>
           </div>
         </section>

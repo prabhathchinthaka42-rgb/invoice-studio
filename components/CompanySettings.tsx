@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Settings, Crown, Lock, Upload, X, Wrench, Trash2, ArrowRight } from "lucide-react";
 
 export type CompanyInfo = {
   name: string;
@@ -112,12 +113,13 @@ export default function CompanySettings({
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-gray-900">
-              ⚙️ Company Settings
+            <h2 className="flex items-center text-xl font-semibold text-gray-900">
+              <Settings className="w-5 h-5 mr-2 text-gray-500" />
+              Company Settings
             </h2>
             {isPro ? (
-              <span className="text-xs px-2 py-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full font-semibold">
-                ⭐ PRO
+              <span className="flex items-center text-xs px-2 py-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full font-semibold">
+                <Crown className="w-3 h-3 mr-1" /> PRO
               </span>
             ) : (
               <span className="text-xs px-2 py-1 bg-gray-200 text-gray-700 rounded-full font-medium">
@@ -127,9 +129,9 @@ export default function CompanySettings({
           </div>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-700 text-2xl leading-none"
+            className="text-gray-400 hover:text-gray-700 transition-colors"
           >
-            ✕
+            <X className="w-6 h-6" />
           </button>
         </div>
 
@@ -142,8 +144,8 @@ export default function CompanySettings({
                 Company Logo
               </label>
               {!isPro && (
-                <span className="text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">
-                  ⭐ PRO
+                <span className="flex items-center text-xs px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full font-semibold">
+                  <Crown className="w-3 h-3 mr-1" /> PRO
                 </span>
               )}
             </div>
@@ -163,8 +165,8 @@ export default function CompanySettings({
                   </span>
                 )}
                 {!isPro && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-2xl">🔒</span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-50/50 rounded-lg backdrop-blur-[1px]">
+                    <Lock className="w-6 h-6 text-gray-500" />
                   </div>
                 )}
               </div>
@@ -182,17 +184,21 @@ export default function CompanySettings({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={!isPro}
-                  className="px-4 py-2 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-100"
+                  className="flex items-center px-4 py-2 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200 font-medium text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-100 transition-colors"
                 >
-                  {isPro ? "📤 Upload Logo" : "🔒 Upgrade to Upload"}
+                  {isPro ? (
+                    <><Upload className="w-4 h-4 mr-2" /> Upload Logo</>
+                  ) : (
+                    <><Lock className="w-4 h-4 mr-2" /> Upgrade to Upload</>
+                  )}
                 </button>
                 {form.logo && isPro && (
                   <button
                     type="button"
                     onClick={removeLogo}
-                    className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg font-medium text-sm"
+                    className="flex items-center px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg font-medium text-sm transition-colors"
                   >
-                    ✕ Remove
+                    <X className="w-4 h-4 mr-2" /> Remove
                   </button>
                 )}
               </div>
@@ -240,8 +246,8 @@ export default function CompanySettings({
                   className="w-full h-10 border border-gray-300 rounded-lg cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 />
                 {!isPro && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100/80 rounded-lg">
-                    <span className="text-lg">🔒</span>
+                  <div className="absolute inset-0 flex items-center justify-center bg-gray-100/80 rounded-lg backdrop-blur-[1px]">
+                    <Lock className="w-5 h-5 text-gray-500" />
                   </div>
                 )}
               </div>
@@ -322,8 +328,9 @@ export default function CompanySettings({
 
                     {/* Services Section */}
           <div className="pt-4 border-t border-gray-200">
-            <p className="text-sm font-semibold text-gray-800 mb-3">
-              🛠️ Saved Services (Optional)
+            <p className="flex items-center text-sm font-semibold text-gray-800 mb-3">
+              <Wrench className="w-4 h-4 mr-2 text-gray-500" />
+              Saved Services (Optional)
             </p>
             
             {/* List of saved services */}
@@ -337,10 +344,10 @@ export default function CompanySettings({
                       <button
                         type="button"
                         onClick={() => onDeleteService(service.id)}
-                        className="text-red-500 hover:text-red-700 p-1"
+                        className="text-red-500 hover:text-red-700 p-1 transition-colors"
                         title="Delete Service"
                       >
-                        🗑️
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
@@ -402,8 +409,9 @@ export default function CompanySettings({
             <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-gray-900">
-                    ⭐ Unlock Pro features
+                  <p className="flex items-center text-sm font-semibold text-gray-900">
+                    <Crown className="w-4 h-4 mr-2 text-purple-600" />
+                    Unlock Pro features
                   </p>
                   <p className="text-xs text-gray-600 mt-1">
                     Logo upload · Custom brand colors · Unlimited invoices
@@ -415,9 +423,10 @@ export default function CompanySettings({
                     onClose();
                     onUpgrade();
                   }}
-                  className="px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm whitespace-nowrap"
+                  className="flex items-center px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm whitespace-nowrap group"
                 >
-                  Upgrade →
+                  Upgrade
+                  <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </div>

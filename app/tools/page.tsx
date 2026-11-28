@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import type { User } from "@supabase/supabase-js";
+import { Wrench, Lock, FileText, Receipt } from "lucide-react";
 
 export default function ToolsPage() {
   const router = useRouter();
@@ -64,7 +65,9 @@ export default function ToolsPage() {
         <div className="max-w-5xl mx-auto px-6 pt-20 pb-32">
           <div className="text-center mb-16">
             <h1 className="text-4xl md:text-5xl font-bold mb-4 tracking-tight">
-              🛠️ Extra Tools
+              <Wrench className="inline-block w-8 h-8 mr-2 text-slate-400" /> Extra Tools
+
+
             </h1>
             <p className="text-lg text-slate-400">
               Powerful utilities to speed up your business workflow.
@@ -75,7 +78,7 @@ export default function ToolsPage() {
             /* ⭐ Free User Lock Screen */
             <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-3xl p-12 text-center max-w-2xl mx-auto mt-10">
               <div className="w-20 h-20 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-4xl">🔒</span>
+                <Lock className="w-10 h-10 text-slate-400" />
               </div>
               <h2 className="text-3xl font-bold mb-4">Pro Feature Only</h2>
               <p className="text-slate-400 mb-8 leading-relaxed">
@@ -94,7 +97,7 @@ export default function ToolsPage() {
               {/* Tool 1: Quote Generator */}
               <Link href="/tools/quote" className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <span className="text-2xl">📝</span>
+                  <FileText className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-xl font-semibold">Quote Generator</h3>
@@ -108,7 +111,7 @@ export default function ToolsPage() {
               {/* Tool 2: Receipt Maker */}
               <Link href="/tools/receipt" className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-colors group">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                  <span className="text-2xl">🧾</span>
+                  <Receipt className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex justify-between items-start mb-2">
                   <h3 className="text-xl font-semibold">Receipt Maker</h3>

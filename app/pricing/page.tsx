@@ -195,7 +195,7 @@ export default function PricingPage() {
               },
               {
                 q: "What payment methods do you accept?",
-                a: "We accept all major credit and debit cards through Stripe. Payments are secure and encrypted.",
+                a: "We accept all major credit and debit cards through our secure payment provider. Payments are secure and encrypted.",
               },
             ].map((faq) => (
               <details

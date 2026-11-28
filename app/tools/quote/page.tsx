@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import type { User } from "@supabase/supabase-js";
+import { FileText, Copy, Download, Check } from "lucide-react";
 
 // ⭐ මේක අලුතෙන් දැම්මා Company Details ටයිප් එක
 type CompanyInfo = {
@@ -125,7 +126,7 @@ Thank you!`;
             ← Back to Tools
           </Link>
 
-          <h1 className="text-3xl font-bold mb-8">📝 Quote Generator</h1>
+          <h1 className="text-3xl font-bold mb-8"><FileText className="inline-block w-8 h-8 mr-2 text-blue-400" /> Quote Generator</h1>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
@@ -178,10 +179,10 @@ Thank you!`;
             <div>
               <div className="mb-3 flex justify-end gap-2">
                 <button onClick={copyText} className={`px-4 py-2 font-medium rounded-lg transition-colors ${copied ? "bg-green-100 text-green-800 border border-green-300" : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"}`}>
-                  {copied ? "✓ Copied!" : "📋 Copy Quote"}
+                  {copied ? <><Check className="w-4 h-4 mr-2 inline" /> Copied!</> : <><Copy className="w-4 h-4 mr-2 inline" /> Copy Quote</>}
                 </button>
                 <button onClick={downloadPDF} className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors">
-                  ⬇ Download PDF
+                  <Download className="w-4 h-4 mr-2 inline" /> Download PDF
                 </button>
               </div>
 

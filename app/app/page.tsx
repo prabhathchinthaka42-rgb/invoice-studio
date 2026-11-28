@@ -4,6 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import CompanySettings, { type CompanyInfo } from "@/components/CompanySettings";
+import { Crown, LogIn, Wrench, Settings, Plus, Save, Check, Lock, Sparkles, Zap, Trash2, X, Copy, Download, FolderOpen, CheckCircle2, Circle, AlertTriangle, Eye } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   canCreateInvoice,
   countInvoicesThisMonth,
@@ -260,6 +276,7 @@ export default function Home() {
   const [referenceTime, setReferenceTime] = useState(0);
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
+  const [confirmDialog, setConfirmDialog] = useState<{ title: string; desc: string; onConfirm: () => void } | null>(null);
 
   // Derived Values
   const isPro = company.plan === "pro";
@@ -596,20 +613,24 @@ export default function Home() {
     }
   };
 
-  const newInvoice = () => {
-    if (!confirm("Start a new invoice? Any unsaved changes will be lost.")) return;
-
-    setClientName("");
-    setClientAddress("");
-    setClientCity("");
-    setInvoiceNumber("INV-001");
-    setInvoiceDate("");
-    setDueDate("");
-    setCurrency("USD");
-    setTemplateStyle("classic");
-    setItems(DEFAULT_ITEMS);
-    setCurrentInvoiceId(null);
-    setError("");
+    const newInvoice = () => { 
+    setConfirmDialog({
+      title: "Start a new invoice?",
+      desc: "Any unsaved changes will be lost. Are you sure you want to continue?",
+      onConfirm: () => {
+        setClientName("");
+        setClientAddress("");
+        setClientCity("");
+        setInvoiceNumber("INV-001");
+        setInvoiceDate("");
+        setDueDate("");
+        setCurrency("USD");
+        setTemplateStyle("classic");
+        setItems(DEFAULT_ITEMS);
+        setCurrentInvoiceId(null);
+        setError("");
+      }
+    });
   };
 
   const loadInvoice = (invoice: SavedInvoice) => {
@@ -634,33 +655,37 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const deleteInvoice = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this invoice?")) return;
+  const deleteInvoice = (id: string) => {
+    setConfirmDialog({
+      title: "Delete Invoice?",
+      desc: "Are you sure you want to delete this invoice? This action cannot be undone.",
+      onConfirm: async () => {
+        const supabase = createClient();
+        const { data, error: deleteError } = await supabase
+          .from("invoices")
+          .update({ deleted_at: new Date().toISOString() })
+          .eq("id", id)
+          .select()
+          .single();
 
-    const supabase = createClient();
-    const { data, error: deleteError } = await supabase
-      .from("invoices")
-      .update({ deleted_at: new Date().toISOString() })
-      .eq("id", id)
-      .select()
-      .single();
+        if (deleteError) {
+          console.error("Delete failed:", deleteError);
+          setError("Failed to delete invoice");
+          return;
+        }
 
-    if (deleteError) {
-      console.error("Delete failed:", deleteError);
-      setError("Failed to delete invoice");
-      return;
-    }
-
-    if (data) {
-      setSavedInvoices(
-        savedInvoices.map((inv) =>
-          inv.id === id ? dbToSavedInvoice(data) : inv
-        )
-      );
-      if (currentInvoiceId === id) {
-        setCurrentInvoiceId(null);
+        if (data) {
+          setSavedInvoices(
+            savedInvoices.map((inv) =>
+              inv.id === id ? dbToSavedInvoice(data) : inv
+            )
+          );
+          if (currentInvoiceId === id) {
+            setCurrentInvoiceId(null);
+          }
+        }
       }
-    }
+    });
   };
 
   const toggleStatus = async (id: string) => {
@@ -803,8 +828,8 @@ ${company.paymentTerms}${watermark}`;
                 className="h-14 w-auto object-contain" 
               />
               {isPro ? (
-                <span className="text-xs px-2.5 py-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full font-semibold shadow-lg shadow-purple-500/25">
-                  ⭐ PRO
+                <span className="flex items-center text-xs px-2.5 py-1 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full font-semibold shadow-lg shadow-purple-500/25">
+                  <Crown className="w-3 h-3 mr-1" /> PRO
                 </span>
               ) : (
                 <span className="text-xs px-2.5 py-1 bg-white/5 text-slate-300 border border-white/10 rounded-full font-medium">
@@ -844,8 +869,9 @@ ${company.paymentTerms}${watermark}`;
               </div>
             )}
             {isPro && (
-              <div className="px-3 py-2.5 bg-gradient-to-r from-blue-500/15 to-purple-500/15 border border-blue-500/20 rounded-xl text-xs text-slate-200 font-medium backdrop-blur-md">
-                ✨ Unlimited invoices
+              <div className="flex items-center px-3 py-2.5 bg-gradient-to-r from-blue-500/15 to-purple-500/15 border border-blue-500/20 rounded-xl text-xs text-slate-200 font-medium backdrop-blur-md">
+                <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                Unlimited invoices
               </div>
             )}
             {!user && (
@@ -853,26 +879,30 @@ ${company.paymentTerms}${watermark}`;
                 href="/login?redirect=/app"
                 className={PRIMARY_BTN}
               >
-                🔑 Sign In
+                <LogIn className="w-4 h-4" />
+                Sign In
               </Link>
             )}
             <Link
               href="/tools"
               className={SECONDARY_BTN}
             >
-              🛠️ Tools
+              <Wrench className="w-4 h-4" />
+              Tools
             </Link>
             <button
               onClick={() => setShowSettings(true)}
               className={SECONDARY_BTN}
             >
-              ⚙️ Settings
+              <Settings className="w-4 h-4" />
+              Settings
             </button>
             <button
               onClick={newInvoice}
               className={SECONDARY_BTN}
             >
-              ✨ New
+              <Plus className="w-4 h-4" />
+              New
             </button>
             <button
               onClick={saveInvoice}
@@ -885,11 +915,17 @@ ${company.paymentTerms}${watermark}`;
                   Saving...
                 </>
               ) : justSaved ? (
-                "✓ Saved!"
+                <>
+                  <Check className="w-4 h-4" /> Saved!
+                </>
               ) : !currentInvoiceId && !canSave ? (
-                "🔒 Upgrade to Save"
+                <>
+                  <Lock className="w-4 h-4" /> Upgrade to Save
+                </>
               ) : (
-                "💾 Save Invoice"
+                <>
+                  <Save className="w-4 h-4" /> Save Invoice
+                </>
               )}
             </button>
           </div>
@@ -952,7 +988,7 @@ ${company.paymentTerms}${watermark}`;
                           className="p-1 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded transition-colors"
                           title="Delete Client"
                         >
-                          🗑️
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))
@@ -967,45 +1003,54 @@ ${company.paymentTerms}${watermark}`;
                 Client Details
               </h3>
               <div className="space-y-4">
-                <div>
-                  <label className={LABEL_CLASS}>Client Name</label>
-                  <input
+                <div className="space-y-2">
+                  <Label htmlFor="clientName" className="text-slate-400">Client Name</Label>
+                  <Input
+                    id="clientName"
                     type="text"
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="Enter client name"
-                    className={INPUT_CLASS}
+                    className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                   />
                 </div>
 
-                <div>
-                  <label className={LABEL_CLASS}>Client Address</label>
-                  <input
+                <div className="space-y-2">
+                  <Label htmlFor="clientAddress" className="text-slate-400">Client Address</Label>
+                  <Input
+                    id="clientAddress"
                     type="text"
                     value={clientAddress}
                     onChange={(e) => setClientAddress(e.target.value)}
                     placeholder="e.g. 123 Main Street"
-                    className={INPUT_CLASS}
+                    className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                   />
                 </div>
 
-                <div>
-                  <label className={LABEL_CLASS}>Client City</label>
-                  <input
+                <div className="space-y-2">
+                  <Label htmlFor="clientCity" className="text-slate-400">Client City</Label>
+                  <Input
+                    id="clientCity"
                     type="text"
                     value={clientCity}
                     onChange={(e) => setClientCity(e.target.value)}
                     placeholder="e.g. Colombo"
-                    className={INPUT_CLASS}
+                    className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                   />
                   <div className="mt-3 flex justify-end">
-                    <button
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={handleSaveCurrentClient}
                       disabled={savingClient || !clientName}
-                      className={`${SECONDARY_BTN} text-xs px-3.5 py-2 disabled:opacity-50`}
+                      className="bg-slate-800 text-slate-200 hover:bg-slate-700"
                     >
-                      {savingClient ? "Saving..." : "💾 Save this Client"}
-                    </button>
+                      {savingClient ? "Saving..." : (
+                        <>
+                          <Save className="w-4 h-4 mr-2" /> Save this Client
+                        </>
+                      )}
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -1018,64 +1063,69 @@ ${company.paymentTerms}${watermark}`;
               </h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL_CLASS}>Invoice Number</label>
-                    <input
+                  <div className="space-y-2">
+                    <Label htmlFor="invoiceNumber" className="text-slate-400">Invoice Number</Label>
+                    <Input
+                      id="invoiceNumber"
                       type="text"
                       value={invoiceNumber}
                       onChange={(e) => setInvoiceNumber(e.target.value)}
-                      className={INPUT_CLASS}
+                      className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                     />
                   </div>
-                  <div>
-                    <label className={LABEL_CLASS}>Currency</label>
-                    <select
-                      value={currency}
-                      onChange={(e) => setCurrency(e.target.value)}
-                      className={SELECT_CLASS}
-                    >
-                      {CURRENCIES.map((c) => (
-                        <option key={c.code} value={c.code}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="space-y-2">
+                    <Label className="text-slate-400">Currency</Label>
+                    <Select value={currency} onValueChange={setCurrency}>
+                      <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                        <SelectValue placeholder="Select currency" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                        {CURRENCIES.map((c) => (
+                          <SelectItem key={c.code} value={c.code}>
+                            {c.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
-                <div>
-                  <label className={LABEL_CLASS}>Template Style</label>
-                  <select
-                    value={templateStyle}
-                    onChange={(e) => setTemplateStyle(e.target.value)}
-                    className={SELECT_CLASS}
-                  >
-                    <option value="classic">Classic</option>
-                    <option value="modern">Modern Blue</option>
-                    <option value="minimal">Minimal Clean</option>
-                    <option value="corporate">Corporate (Premium)</option>
-                    <option value="creative">Creative (Premium)</option>
-                    <option value="elegant">Elegant (Premium)</option>
-                  </select>
+                <div className="space-y-2">
+                  <Label className="text-slate-400">Template Style</Label>
+                  <Select value={templateStyle} onValueChange={setTemplateStyle}>
+                    <SelectTrigger className="bg-slate-800/50 border-slate-700 text-white">
+                      <SelectValue placeholder="Select template" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-800 border-slate-700 text-white">
+                      <SelectItem value="classic">Classic</SelectItem>
+                      <SelectItem value="modern">Modern Blue</SelectItem>
+                      <SelectItem value="minimal">Minimal Clean</SelectItem>
+                      <SelectItem value="corporate">Corporate (Premium)</SelectItem>
+                      <SelectItem value="creative">Creative (Premium)</SelectItem>
+                      <SelectItem value="elegant">Elegant (Premium)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={LABEL_CLASS}>Invoice Date</label>
-                    <input
+                  <div className="space-y-2">
+                    <Label htmlFor="invoiceDate" className="text-slate-400">Invoice Date</Label>
+                    <Input
+                      id="invoiceDate"
                       type="date"
                       value={invoiceDate}
                       onChange={(e) => setInvoiceDate(e.target.value)}
-                      className={DATE_CLASS}
+                      className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500 [color-scheme:dark]"
                     />
                   </div>
-                  <div>
-                    <label className={LABEL_CLASS}>Due Date</label>
-                    <input
+                  <div className="space-y-2">
+                    <Label htmlFor="dueDate" className="text-slate-400">Due Date</Label>
+                    <Input
+                      id="dueDate"
                       type="date"
                       value={dueDate}
                       onChange={(e) => setDueDate(e.target.value)}
-                      className={DATE_CLASS}
+                      className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500 [color-scheme:dark]"
                     />
                   </div>
                 </div>
@@ -1088,12 +1138,14 @@ ${company.paymentTerms}${watermark}`;
                 <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
                   Line Items
                 </h3>
-                <button
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={addItem}
-                  className={`${SECONDARY_BTN} text-xs px-3.5 py-2`}
+                  className="bg-slate-800 text-slate-200 hover:bg-slate-700"
                 >
-                  + Add Item
-                </button>
+                  <Plus className="w-4 h-4 mr-1" /> Add Item
+                </Button>
               </div>
 
               <div className="space-y-3">
@@ -1106,20 +1158,20 @@ ${company.paymentTerms}${watermark}`;
                       {items.length > 1 && (
                         <button
                           onClick={() => removeItem(index)}
-                          className="text-xs text-red-400 hover:text-red-300 font-medium transition-colors"
+                          className="flex items-center text-xs text-red-400 hover:text-red-300 font-medium transition-colors"
                         >
-                          ✕ Remove
+                          <X className="w-3.5 h-3.5 mr-1" /> Remove
                         </button>
                       )}
                     </div>
 
                     <div className="relative mb-3">
-                      <input
+                      <Input
                         type="text"
                         value={item.description}
                         onChange={(e) => updateItem(index, "description", e.target.value)}
                         placeholder="Description (e.g. Web Design)"
-                        className={`${INPUT_CLASS} pr-10`}
+                        className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500 pr-10"
                       />
                       {services.length > 0 && (
                         <select
@@ -1143,29 +1195,29 @@ ${company.paymentTerms}${watermark}`;
                       )}
                       {services.length > 0 && (
                         <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-500">
-                          ⚡
+                          <Zap className="w-4 h-4" />
                         </div>
                       )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 mb-3">
-                      <input
+                      <Input
                         type="number"
                         value={item.quantity}
                         onChange={(e) =>
                           updateItem(index, "quantity", Number(e.target.value))
                         }
                         placeholder="Qty"
-                        className={INPUT_CLASS}
+                        className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                       />
-                      <input
+                      <Input
                         type="number"
                         value={item.rate}
                         onChange={(e) =>
                           updateItem(index, "rate", Number(e.target.value))
                         }
                         placeholder="Rate"
-                        className={INPUT_CLASS}
+                        className="bg-slate-800/50 border-slate-700 focus-visible:ring-blue-500"
                       />
                     </div>
 
@@ -1191,36 +1243,40 @@ ${company.paymentTerms}${watermark}`;
           </div>
 
           {/* RIGHT: Invoice Document Preview */}
-          <div className={`${CARD_CLASS} p-4 sm:p-6`}>
+          <Card className="bg-slate-900/50 backdrop-blur-xl border-slate-800 shadow-2xl p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
-              <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-                Invoice Preview
+              <h2 className="flex items-center text-sm font-semibold uppercase tracking-wider text-slate-400">
+                <Eye className="w-4 h-4 mr-2" />
+                Live Preview
               </h2>
               <div className="flex gap-2">
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={copyInvoiceText}
-                  className={
-                    copied
-                      ? "inline-flex items-center gap-2 text-sm px-4 py-2.5 font-medium bg-green-500/15 text-green-400 border border-green-500/30 rounded-xl transition-all duration-200"
-                      : SECONDARY_BTN
-                  }
+                  className={copied ? "text-green-400 border-green-500/30 bg-green-500/10" : "bg-white/5 border-white/10 text-slate-200"}
                 >
-                  {copied ? "✓ Copied!" : "📋 Copy Invoice"}
-                </button>
-                <button
+                  {copied ? (
+                    <><Check className="w-4 h-4 mr-2" /> Copied</>
+                  ) : (
+                    <><Copy className="w-4 h-4 mr-2" /> Copy</>
+                  )}
+                </Button>
+                <Button
+                  size="sm"
                   onClick={downloadPDF}
                   disabled={generatingPDF}
-                  className={PRIMARY_BTN}
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-600/25"
                 >
                   {generatingPDF ? (
                     <>
                       <Spinner />
-                      Generating...
+                      <span className="ml-2">Generating...</span>
                     </>
                   ) : (
-                    "⬇ Download PDF"
+                    <><Download className="w-4 h-4 mr-2" /> Download PDF</>
                   )}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -1264,14 +1320,15 @@ ${company.paymentTerms}${watermark}`;
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
         </div>
 
         {/* Invoice History */}
         <div className="mt-12">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-2xl font-bold text-white">
-              📁 Saved Invoices
+            <h2 className="flex items-center text-2xl font-bold text-white">
+              <FolderOpen className="w-6 h-6 mr-2 text-slate-400" />
+              Saved Invoices
               {visibleInvoices.length > 0 && (
                 <span className="ml-2 text-base font-normal text-slate-500">
                   ({visibleInvoices.length})
@@ -1282,7 +1339,7 @@ ${company.paymentTerms}${watermark}`;
 
           {visibleInvoices.length === 0 ? (
             <div className={`${CARD_CLASS} p-8 text-center text-slate-500`}>
-              No saved invoices yet. Click the "💾 Save Invoice" button above!
+              No saved invoices yet. Click the "Save Invoice" button above!
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -1294,9 +1351,9 @@ ${company.paymentTerms}${watermark}`;
                 const isActive = currentInvoiceId === inv.id;
 
                 return (
-                  <div
+                  <Card
                     key={inv.id}
-                    className={`rounded-2xl border p-5 transition-all duration-200 cursor-pointer backdrop-blur-md ${
+                    className={`p-5 transition-all duration-200 cursor-pointer backdrop-blur-md ${
                       isActive
                         ? "border-blue-500/50 bg-blue-500/10 shadow-lg shadow-blue-500/10"
                         : "border-slate-800 bg-slate-900/50 hover:bg-slate-800/40 hover:border-slate-700 shadow-sm"
@@ -1312,10 +1369,10 @@ ${company.paymentTerms}${watermark}`;
                           e.stopPropagation();
                           deleteInvoice(inv.id);
                         }}
-                        className="text-slate-600 hover:text-red-400 text-sm transition-colors"
+                        className="text-slate-600 hover:text-red-400 transition-colors"
                         title="Delete"
                       >
-                        ✕
+                        <X className="w-4 h-4" />
                       </button>
                     </div>
                     <p className="text-base font-medium text-white truncate">
@@ -1332,19 +1389,23 @@ ${company.paymentTerms}${watermark}`;
                           e.stopPropagation();
                           toggleStatus(inv.id);
                         }}
-                        className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
+                        className={`flex items-center text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
                           inv.status === "paid"
                             ? "bg-green-500/15 text-green-400 hover:bg-green-500/25"
                             : "bg-yellow-500/15 text-yellow-400 hover:bg-yellow-500/25"
                         }`}
                       >
-                        {inv.status === "paid" ? "✓ Paid" : "● Pending"}
+                        {inv.status === "paid" ? (
+                          <><CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Paid</>
+                        ) : (
+                          <><Circle className="w-3.5 h-3.5 mr-1" /> Pending</>
+                        )}
                       </button>
                       <p className="text-lg font-bold text-white tabular-nums">
                         {formatMoney(invTotal, inv.currency)}
                       </p>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
@@ -1405,7 +1466,7 @@ ${company.paymentTerms}${watermark}`;
             onClick={(e) => e.stopPropagation()}
           >
             <div className="w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-500/30">
-              <span className="text-4xl">⭐</span>
+              <Crown className="w-10 h-10 text-white" />
             </div>
 
             <h2 className="text-2xl font-bold text-white mb-2">
@@ -1416,24 +1477,25 @@ ${company.paymentTerms}${watermark}`;
             </p>
 
             <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-slate-700 rounded-xl p-4 mb-6 text-left">
-              <p className="text-sm font-semibold text-white mb-3">
-                ⭐ What you get with Pro:
+              <p className="flex items-center text-sm font-semibold text-white mb-3">
+                <Crown className="w-4 h-4 mr-2 text-purple-400" />
+                What you get with Pro:
               </p>
               <ul className="space-y-2 text-sm text-slate-300">
                 <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Unlimited invoices
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Unlimited invoices
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> No watermark
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> No watermark
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Custom brand colors
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Custom brand colors
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Company logo
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Company logo
                 </li>
                 <li className="flex items-center gap-2">
-                  <span className="text-green-400">✓</span> Tools tab access
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Tools tab access
                 </li>
               </ul>
             </div>
@@ -1457,7 +1519,9 @@ ${company.paymentTerms}${watermark}`;
       {clientToDelete && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-fade-in-up">
-            <div className="text-4xl mb-4">⚠️</div>
+            <div className="w-16 h-16 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-8 h-8 text-red-500" />
+            </div>
             <h3 className="text-xl font-bold text-white mb-2">Delete Client?</h3>
             <p className="text-slate-400 mb-6 text-sm">
               Are you sure you want to delete <strong className="text-white">{clientToDelete.name}</strong>? This action cannot be undone.
@@ -1480,11 +1544,36 @@ ${company.paymentTerms}${watermark}`;
         </div>
       )}
 
+      <AlertDialog open={!!confirmDialog} onOpenChange={(open) => !open && setConfirmDialog(null)}>
+        <AlertDialogContent className="bg-slate-900 border-slate-800 text-white">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmDialog?.title}</AlertDialogTitle>
+            <AlertDialogDescription className="text-slate-400">
+              {confirmDialog?.desc}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="bg-transparent text-slate-300 border-slate-700 hover:bg-slate-800 hover:text-white">
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (confirmDialog) confirmDialog.onConfirm();
+                setConfirmDialog(null);
+              }}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              Yes, Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {showAuthModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-fade-in-up">
             <div className="w-16 h-16 bg-blue-500/15 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">🔒</span>
+              <Lock className="w-8 h-8 text-blue-500" />
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Sign In Required</h3>
             <p className="text-slate-400 mb-6 text-sm">
@@ -1630,253 +1719,323 @@ function TableRows({
 function ClassicTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
   const accent = isPro ? company.brandColor : "#2563eb";
+
   return (
-    <div className="p-6 md:p-10">
-      <div className="flex justify-between items-start mb-10">
-        <div>
-          {company.logo && isPro && (
-            <img
-              src={company.logo}
-              alt={company.name}
-              className="h-16 max-w-[200px] object-contain mb-3"
-            />
-          )}
-          <h2 className="text-2xl font-bold">{company.name}</h2>
-          <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">
-            {company.address}
-          </p>
-          {company.email && (
-            <p className="text-sm text-gray-600 mt-1">{company.email}</p>
-          )}
-          {company.phone && (
-            <p className="text-sm text-gray-600">{company.phone}</p>
-          )}
-        </div>
-        <div className="text-right">
-          <h1 className="text-4xl font-bold tracking-tight" style={{ color: accent }}>
-            INVOICE
-          </h1>
-          <p className="text-sm text-gray-600 mt-2 font-mono">
-            #{invoiceNumber || "INV-001"}
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col min-h-full font-sans text-gray-900 bg-white">
+      {/* Top Accent Bar */}
+      <div className="h-2 w-full" style={{ backgroundColor: accent }}></div>
 
-      <div className="flex justify-between mb-8">
-        <div>
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">
-            Bill To
-          </p>
-          <p className="font-semibold text-base">{clientName || "Client Name"}</p>
-          <p className="text-sm text-gray-600 whitespace-pre-line">
-            {clientAddress || "Client Address"}
-          </p>
-          <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
+      <div className="p-8 md:p-12 flex-1 flex flex-col">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-12">
+          <div className="flex-1">
+            {company.logo && isPro && (
+              <img
+                src={company.logo}
+                alt={company.name}
+                className="h-16 max-w-[200px] object-contain mb-4"
+              />
+            )}
+            <h2 className="text-3xl font-extrabold tracking-tight text-gray-900">{company.name}</h2>
+            <p className="text-sm text-gray-500 mt-2 whitespace-pre-line leading-relaxed max-w-xs">
+              {company.address}
+            </p>
+            <div className="mt-3 text-sm text-gray-500 space-y-1">
+              {company.email && <p>{company.email}</p>}
+              {company.phone && <p>{company.phone}</p>}
+            </div>
+          </div>
+
+          <div className="text-right flex flex-col items-end">
+            <h1 className="text-5xl font-black uppercase tracking-widest" style={{ color: accent }}>
+              Invoice
+            </h1>
+            <p className="text-base font-semibold text-gray-700 mt-3 font-mono bg-gray-50 px-3 py-1 rounded inline-block">
+              {invoiceNumber || "INV-001"}
+            </p>
+          </div>
         </div>
-        <div className="text-right text-sm space-y-2">
+
+        {/* Bill To & Meta */}
+        <div className="flex justify-between mb-12">
           <div>
-            <span className="text-gray-500">Issue Date: </span>
-            <span className="font-medium">{formatDate(invoiceDate)}</span>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Billed To</p>
+            <p className="text-lg font-bold text-gray-900">{clientName || "Client Name"}</p>
+            <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{clientAddress || "Client Address"}</p>
+            <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
           </div>
+
+          <div className="text-right text-sm space-y-3">
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Issue Date</p>
+              <p className="font-medium text-gray-900">{formatDate(invoiceDate)}</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Due Date</p>
+              <p className="font-medium text-gray-900">{formatDate(dueDate)}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="mb-10">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b-2 border-gray-900">
+                <th className="text-left py-3 text-xs uppercase tracking-wider font-bold text-gray-900">Description</th>
+                <th className="text-right py-3 text-xs uppercase tracking-wider font-bold text-gray-900 w-20">Qty</th>
+                <th className="text-right py-3 text-xs uppercase tracking-wider font-bold text-gray-900 w-32">Rate</th>
+                <th className="text-right py-3 text-xs uppercase tracking-wider font-bold text-gray-900 w-32">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows items={items} currency={currency} borderClass="border-b border-gray-100" />
+            </tbody>
+          </table>
+        </div>
+
+        {/* Total Section */}
+        <div className="flex justify-end mb-12">
+          <div className="w-72">
+            <div className="flex justify-between py-2 text-sm text-gray-600">
+              <span>Subtotal</span>
+              <span>{formatMoney(total, currency)}</span>
+            </div>
+            <div className="flex justify-between py-3 text-xl font-bold text-gray-900 border-t-2 border-gray-900 mt-2">
+              <span>Total Due</span>
+              <span style={{ color: accent }}>{formatMoney(total, currency)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Details */}
+        <div className="mt-auto pt-8 border-t border-gray-200 grid grid-cols-2 gap-8">
           <div>
-            <span className="text-gray-500">Due Date: </span>
-            <span className="font-medium">{formatDate(dueDate)}</span>
+            <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+          </div>
+          <div className="text-right flex flex-col justify-end">
+            <p className="text-sm font-bold text-gray-900">Thank you for your business!</p>
+            <p className="text-xs text-gray-500 mt-1 max-w-xs ml-auto">{company.paymentTerms}</p>
           </div>
         </div>
+
+        <InvoiceWatermark isPro={isPro} />
       </div>
-
-      <table className="w-full mb-6">
-        <thead>
-          <tr className="border-b-2 border-gray-800">
-            <th className="text-left py-3 text-xs uppercase tracking-wider font-semibold">Description</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Qty</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Rate</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          <TableRows items={items} currency={currency} />
-        </tbody>
-      </table>
-
-      <div className="flex justify-end mb-10">
-        <div className="w-64">
-          <div className="flex justify-between py-3 font-bold text-lg border-b-2 border-gray-800">
-            <span>Total</span>
-            <span className="tabular-nums" style={{ color: accent }}>
-              {formatMoney(total, currency)}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
-
-      <div className="border-t border-gray-200 pt-6 mt-8 text-center">
-        <p className="text-sm font-medium text-gray-700">Thank you for your business!</p>
-        <p className="text-xs text-gray-500 mt-1">{company.paymentTerms}</p>
-      </div>
-
-      <InvoiceWatermark isPro={isPro} />
     </div>
   );
 }
 
 function ModernTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
+  const accent = isPro ? company.brandColor : "#2563eb";
+
   return (
-    <div className="p-6 md:p-10">
-      <div className="flex justify-between items-start mb-10">
-        <div>
-          {company.logo && isPro && (
-            <img
-              src={company.logo}
-              alt={company.name}
-              className="h-16 max-w-[200px] object-contain mb-3"
-            />
-          )}
-          <h2 className="text-2xl font-bold">{company.name}</h2>
-          <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{company.address}</p>
-          {company.email && <p className="text-sm text-gray-600 mt-1">{company.email}</p>}
-          {company.phone && <p className="text-sm text-gray-600">{company.phone}</p>}
-        </div>
-        <div className="text-right">
-          <h1 className="inline-block text-3xl font-bold tracking-tight bg-slate-800 text-white px-4 py-2 rounded-lg">
-            INVOICE
-          </h1>
-          <p className="text-sm text-gray-600 mt-2 font-mono">#{invoiceNumber || "INV-001"}</p>
-        </div>
-      </div>
-
-      <div className="flex justify-between mb-8">
-        <div>
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Bill To</p>
-          <p className="font-semibold text-base">{clientName || "Client Name"}</p>
-          <p className="text-sm text-gray-600 whitespace-pre-line">{clientAddress || "Client Address"}</p>
-          <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
-        </div>
-        <div className="text-right text-sm space-y-2">
+    <div className="flex flex-col min-h-full font-sans text-gray-900 bg-white">
+      {/* Dark Header Block */}
+      <div className="bg-slate-900 text-white p-8 md:p-12 rounded-b-3xl">
+        <div className="flex justify-between items-start">
           <div>
-            <span className="text-gray-500">Issue Date: </span>
-            <span className="font-medium">{formatDate(invoiceDate)}</span>
+            {company.logo && isPro && (
+              <div className="bg-white/10 p-2 rounded-xl inline-block mb-4 backdrop-blur-sm">
+                <img
+                  src={company.logo}
+                  alt={company.name}
+                  className="h-12 max-w-[160px] object-contain"
+                />
+              </div>
+            )}
+            <h2 className="text-2xl font-bold tracking-tight text-white">{company.name}</h2>
+            <p className="text-sm text-slate-400 mt-2 whitespace-pre-line max-w-[250px]">
+              {company.address}
+            </p>
+            <div className="mt-3 text-sm text-slate-400 space-y-1">
+              {company.email && <p>{company.email}</p>}
+              {company.phone && <p>{company.phone}</p>}
+            </div>
           </div>
+
+          <div className="text-right">
+            <h1 className="text-4xl font-black uppercase tracking-widest text-white/90">
+              Invoice
+            </h1>
+            <div className="mt-4 inline-block bg-white/10 border border-white/20 rounded-lg px-4 py-2">
+              <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Invoice No</p>
+              <p className="text-lg font-mono font-bold text-white">{invoiceNumber || "INV-001"}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-8 md:p-12 flex-1 flex flex-col">
+        {/* Bill To & Meta */}
+        <div className="flex justify-between mb-10">
           <div>
-            <span className="text-gray-500">Due Date: </span>
-            <span className="font-medium">{formatDate(dueDate)}</span>
+            <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: accent }}>Billed To</p>
+            <p className="text-lg font-bold text-gray-900">{clientName || "Client Name"}</p>
+            <p className="text-sm text-gray-500 mt-1 whitespace-pre-line">{clientAddress || "Client Address"}</p>
+            <p className="text-sm text-gray-500">{clientCity || "Client City"}</p>
+          </div>
+
+          <div className="flex gap-8 text-sm">
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Issue Date</p>
+              <p className="font-semibold text-gray-900">{formatDate(invoiceDate)}</p>
+            </div>
+            <div>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Due Date</p>
+              <p className="font-semibold text-gray-900">{formatDate(dueDate)}</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      <table className="w-full mb-6">
-        <thead>
-          <tr className="bg-slate-800 text-white">
-            <th className="text-left py-3 pl-3 text-xs uppercase tracking-wider font-semibold">Description</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Qty</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Rate</th>
-            <th className="text-right py-3 pr-3 text-xs uppercase tracking-wider font-semibold">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          <TableRows items={items} currency={currency} />
-        </tbody>
-      </table>
+        {/* Table */}
+        <div className="mb-10">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-slate-100 text-slate-900">
+                <th className="text-left py-3 px-4 rounded-l-lg text-xs uppercase tracking-wider font-bold">Description</th>
+                <th className="text-right py-3 px-2 text-xs uppercase tracking-wider font-bold w-20">Qty</th>
+                <th className="text-right py-3 px-2 text-xs uppercase tracking-wider font-bold w-32">Rate</th>
+                <th className="text-right py-3 px-4 rounded-r-lg text-xs uppercase tracking-wider font-bold w-32">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows items={items} currency={currency} borderClass="border-b border-gray-100" />
+            </tbody>
+          </table>
+        </div>
 
-      <div className="flex justify-end mb-10">
-        <div className="w-64">
-          <div className="flex justify-between py-3 font-bold text-lg border-b-2 border-gray-800">
-            <span>Total</span>
-            <span className="tabular-nums" style={{ color: isPro ? company.brandColor : "#2563eb" }}>
-              {formatMoney(total, currency)}
-            </span>
+        {/* Total Section */}
+        <div className="flex justify-end mb-12">
+          <div className="w-80 bg-slate-50 rounded-2xl p-6 border border-slate-100">
+            <div className="flex justify-between py-2 text-sm text-gray-500 mb-2">
+              <span>Subtotal</span>
+              <span>{formatMoney(total, currency)}</span>
+            </div>
+            <div className="flex justify-between items-center pt-4 border-t border-slate-200">
+              <span className="text-lg font-bold text-gray-900">Total Due</span>
+              <span className="text-2xl font-black" style={{ color: accent }}>{formatMoney(total, currency)}</span>
+            </div>
           </div>
         </div>
+
+        {/* Footer Details */}
+        <div className="mt-auto pt-8 border-t border-gray-100 flex justify-between items-end">
+          <div className="max-w-xs">
+            <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+          </div>
+          <div className="text-right">
+            <p className="text-sm font-bold text-gray-900">Thank you for your business!</p>
+            <p className="text-xs text-gray-500 mt-1 max-w-[200px] ml-auto">{company.paymentTerms}</p>
+          </div>
+        </div>
+
+        <InvoiceWatermark isPro={isPro} />
       </div>
-
-      <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
-
-      <div className="border-t border-gray-200 pt-6 mt-8 text-center">
-        <p className="text-sm font-medium text-gray-700">Thank you for your business!</p>
-        <p className="text-xs text-gray-500 mt-1">{company.paymentTerms}</p>
-      </div>
-
-      <InvoiceWatermark isPro={isPro} />
     </div>
   );
 }
 
 function MinimalTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
+  const accent = isPro ? company.brandColor : "#2563eb";
+
   return (
-    <div className="p-6 md:p-10">
-      <div className="flex justify-between items-start mb-10">
+    <div className="flex flex-col min-h-full font-sans text-gray-900 bg-white p-10 md:p-16">
+      
+      {/* Header */}
+      <div className="flex justify-between items-start mb-20">
         <div>
           {company.logo && isPro && (
             <img
               src={company.logo}
               alt={company.name}
-              className="h-16 max-w-[200px] object-contain mb-3"
+              className="h-12 max-w-[180px] object-contain mb-6"
             />
           )}
-          <h2 className="text-2xl font-bold">{company.name}</h2>
-          <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{company.address}</p>
-          {company.email && <p className="text-sm text-gray-600 mt-1">{company.email}</p>}
-          {company.phone && <p className="text-sm text-gray-600">{company.phone}</p>}
+          <h2 className="text-xl font-bold tracking-tight text-gray-900">{company.name}</h2>
+          <div className="mt-3 text-sm text-gray-500 space-y-1">
+            {company.address && <p className="whitespace-pre-line">{company.address}</p>}
+            {company.email && <p>{company.email}</p>}
+            {company.phone && <p>{company.phone}</p>}
+          </div>
         </div>
+
         <div className="text-right">
-          <h1 className="text-3xl font-light text-gray-900">INVOICE</h1>
-          <p className="text-sm text-gray-600 mt-2 font-mono">#{invoiceNumber || "INV-001"}</p>
+          <h1 className="text-2xl font-light tracking-[0.3em] uppercase text-gray-400">
+            Invoice
+          </h1>
+          <p className="text-sm font-medium text-gray-900 mt-4">
+            {invoiceNumber || "INV-001"}
+          </p>
         </div>
       </div>
 
-      <div className="flex justify-between mb-8">
+      {/* Bill To & Dates */}
+      <div className="flex justify-between mb-16">
         <div>
-          <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Bill To</p>
-          <p className="font-semibold text-base">{clientName || "Client Name"}</p>
-          <p className="text-sm text-gray-600 whitespace-pre-line">{clientAddress || "Client Address"}</p>
-          <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
+          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Billed To</p>
+          <p className="text-base font-medium text-gray-900">{clientName || "Client Name"}</p>
+          <div className="mt-2 text-sm text-gray-500 space-y-1">
+            <p className="whitespace-pre-line">{clientAddress || "Client Address"}</p>
+            <p>{clientCity || "Client City"}</p>
+          </div>
         </div>
-        <div className="text-right text-sm space-y-2">
+
+        <div className="text-right flex gap-12 text-sm">
           <div>
-            <span className="text-gray-500">Issue Date: </span>
-            <span className="font-medium">{formatDate(invoiceDate)}</span>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Issue Date</p>
+            <p className="font-medium text-gray-900">{formatDate(invoiceDate)}</p>
           </div>
           <div>
-            <span className="text-gray-500">Due Date: </span>
-            <span className="font-medium">{formatDate(dueDate)}</span>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-3">Due Date</p>
+            <p className="font-medium text-gray-900">{formatDate(dueDate)}</p>
           </div>
         </div>
       </div>
 
-      <table className="w-full mb-6">
-        <thead>
-          <tr className="border-b border-gray-300 text-gray-500">
-            <th className="text-left py-3 text-xs uppercase tracking-wider font-semibold">Description</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Qty</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Rate</th>
-            <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          <TableRows items={items} currency={currency} />
-        </tbody>
-      </table>
+      {/* Table */}
+      <div className="mb-16">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-gray-900">
+              <th className="text-left py-4 text-[10px] uppercase tracking-[0.2em] font-bold text-gray-900">Description</th>
+              <th className="text-right py-4 text-[10px] uppercase tracking-[0.2em] font-bold text-gray-900 w-20">Qty</th>
+              <th className="text-right py-4 text-[10px] uppercase tracking-[0.2em] font-bold text-gray-900 w-32">Rate</th>
+              <th className="text-right py-4 text-[10px] uppercase tracking-[0.2em] font-bold text-gray-900 w-32">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <TableRows items={items} currency={currency} borderClass="border-b border-gray-100" />
+          </tbody>
+        </table>
+      </div>
 
-      <div className="flex justify-end mb-10">
+      {/* Total Section */}
+      <div className="flex justify-end mb-20">
         <div className="w-64">
-          <div className="flex justify-between py-3 font-bold text-lg border-b-2 border-gray-800">
-            <span>Total</span>
-            <span className="tabular-nums" style={{ color: isPro ? company.brandColor : "#2563eb" }}>
+          <div className="flex justify-between py-3 text-sm text-gray-500 mb-2">
+            <span>Subtotal</span>
+            <span>{formatMoney(total, currency)}</span>
+          </div>
+          <div className="flex justify-between items-center pt-4 border-t border-gray-900">
+            <span className="text-sm font-bold uppercase tracking-widest text-gray-900">Total</span>
+            <span className="text-xl font-light tracking-wider" style={{ color: accent }}>
               {formatMoney(total, currency)}
             </span>
           </div>
         </div>
       </div>
 
-      <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
-
-      <div className="border-t border-gray-200 pt-6 mt-8 text-center">
-        <p className="text-sm font-medium text-gray-700">Thank you for your business!</p>
-        <p className="text-xs text-gray-500 mt-1">{company.paymentTerms}</p>
+      {/* Footer Details */}
+      <div className="mt-auto pt-8 border-t border-gray-100 flex justify-between items-start">
+        <div className="max-w-xs">
+          <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+        </div>
+        <div className="text-right">
+          <p className="text-sm text-gray-900">Thank you for your business.</p>
+          <p className="text-xs text-gray-500 mt-2 max-w-[200px] ml-auto leading-relaxed">{company.paymentTerms}</p>
+        </div>
       </div>
 
       <InvoiceWatermark isPro={isPro} />
@@ -1887,84 +2046,105 @@ function MinimalTemplate(props: InvoiceDocProps) {
 function CorporateTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
   const accent = isPro ? company.brandColor : "#2563eb";
-  return (
-    <div className="bg-white text-gray-900">
-      <div className="h-1.5" style={{ background: accent }} />
 
-      <div className="bg-slate-900 text-white px-8 md:px-10 py-8">
-        <div className="flex flex-col sm:flex-row justify-between gap-6">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-slate-400">
-              Invoice
-            </p>
-            <h1 className="text-3xl font-bold tracking-tight mt-1.5">INVOICE</h1>
-            <p className="text-sm text-slate-300 mt-3 font-medium">{company.name}</p>
+  return (
+    <div className="flex flex-col min-h-full font-sans text-gray-900 bg-white">
+      
+      {/* Top Section */}
+      <div className="flex flex-row justify-between items-start p-10 md:p-12 pb-8">
+        {/* Company Info */}
+        <div className="flex-1 pr-8">
+          {company.logo && isPro && (
+            <img
+              src={company.logo}
+              alt={company.name}
+              className="h-16 max-w-[200px] object-contain mb-6"
+            />
+          )}
+          <h2 className="text-3xl font-black tracking-tight text-gray-900">{company.name}</h2>
+          <div className="mt-4 text-sm text-gray-500 space-y-1.5">
+            {company.address && <p className="whitespace-pre-line">{company.address}</p>}
+            {company.email && <p>{company.email}</p>}
+            {company.phone && <p>{company.phone}</p>}
           </div>
-          <div className="sm:text-right">
-            <p className="text-xl font-bold font-mono tracking-wide">
-              #{invoiceNumber || "INV-001"}
-            </p>
-            <div className="mt-3 space-y-1 text-sm text-slate-300">
-              <p>
-                <span className="text-slate-500">Issue Date:</span> {formatDate(invoiceDate)}
-              </p>
-              <p>
-                <span className="text-slate-500">Due Date:</span> {formatDate(dueDate)}
-              </p>
+        </div>
+
+        {/* Invoice Details Block */}
+        <div className="bg-slate-900 text-white p-6 rounded-xl min-w-[280px] shadow-lg">
+          <h1 className="text-3xl font-bold tracking-widest text-white mb-6">
+            INVOICE
+          </h1>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
+              <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider">Invoice No</span>
+              <span className="font-mono font-bold text-base">{invoiceNumber || "INV-001"}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider">Issue Date</span>
+              <span className="font-medium">{formatDate(invoiceDate)}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-slate-400 uppercase text-[10px] font-bold tracking-wider">Due Date</span>
+              <span className="font-medium">{formatDate(dueDate)}</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="px-8 md:px-10 py-8">
-        <div className="grid grid-cols-2 gap-6 mb-8">
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Bill To</p>
-            <p className="font-semibold text-base">{clientName || "Client Name"}</p>
-            <p className="text-sm text-gray-600 whitespace-pre-line">{clientAddress || "Client Address"}</p>
+      {/* Accent Line */}
+      <div className="h-1 w-full" style={{ backgroundColor: accent }}></div>
+
+      <div className="p-10 md:p-12 flex-1 flex flex-col">
+        {/* Bill To */}
+        <div className="mb-12">
+          <p className="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] mb-3">Billed To</p>
+          <div className="border-l-4 pl-4" style={{ borderColor: accent }}>
+            <p className="text-lg font-bold text-gray-900">{clientName || "Client Name"}</p>
+            <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{clientAddress || "Client Address"}</p>
             <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
-          </div>
-          <div className="text-right text-sm space-y-2">
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Details</p>
-            <p>
-              <span className="text-gray-500">Currency: </span>
-              <span className="font-medium">{currency}</span>
-            </p>
-            {company.email && <p className="text-gray-600">{company.email}</p>}
-            {company.phone && <p className="text-gray-600">{company.phone}</p>}
           </div>
         </div>
 
-        <table className="w-full mb-6">
-          <thead>
-            <tr className="bg-slate-900 text-white">
-              <th className="text-left py-3 pl-3 text-xs uppercase tracking-wider font-semibold">Description</th>
-              <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Qty</th>
-              <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Rate</th>
-              <th className="text-right py-3 pr-3 text-xs uppercase tracking-wider font-semibold">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <TableRows items={items} currency={currency} />
-          </tbody>
-        </table>
+        {/* Table */}
+        <div className="mb-10">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-slate-100 text-slate-900 border-y-2 border-slate-900">
+                <th className="text-left py-3 pl-4 text-xs uppercase tracking-wider font-bold">Description</th>
+                <th className="text-right py-3 text-xs uppercase tracking-wider font-bold w-20">Qty</th>
+                <th className="text-right py-3 text-xs uppercase tracking-wider font-bold w-32">Rate</th>
+                <th className="text-right py-3 pr-4 text-xs uppercase tracking-wider font-bold w-32">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows items={items} currency={currency} borderClass="border-b border-gray-200" />
+            </tbody>
+          </table>
+        </div>
 
-        <div className="flex justify-end mb-8">
-          <div className="w-full sm:w-72 bg-slate-900 text-white rounded-lg p-4">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-semibold uppercase tracking-wider text-slate-300">
-                Total Due
-              </span>
-              <span className="text-2xl font-bold tabular-nums">{formatMoney(total, currency)}</span>
+        {/* Total Section */}
+        <div className="flex justify-end mb-12">
+          <div className="w-full sm:w-80">
+            <div className="flex justify-between py-2 text-sm text-gray-600 border-b border-gray-200">
+              <span className="font-medium">Subtotal</span>
+              <span>{formatMoney(total, currency)}</span>
+            </div>
+            <div className="flex justify-between items-center bg-slate-900 text-white p-4 mt-2 rounded-lg">
+              <span className="text-sm font-bold uppercase tracking-wider">Total Due</span>
+              <span className="text-2xl font-black">{formatMoney(total, currency)}</span>
             </div>
           </div>
         </div>
 
-        <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
-
-        <div className="border-t border-gray-200 pt-6 mt-8 flex flex-col sm:flex-row justify-between items-center gap-2">
-          <p className="text-sm font-medium text-gray-700">Thank you for your business.</p>
-          <p className="text-xs text-gray-500">{company.paymentTerms}</p>
+        {/* Footer Details */}
+        <div className="mt-auto pt-8 border-t border-gray-200 grid grid-cols-2 gap-8">
+          <div>
+            <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+          </div>
+          <div className="text-right">
+            <p className="text-sm font-bold text-gray-900">Thank you for your business.</p>
+            <p className="text-xs text-gray-500 mt-1 max-w-[250px] ml-auto leading-relaxed">{company.paymentTerms}</p>
+          </div>
         </div>
 
         <InvoiceWatermark isPro={isPro} />
@@ -1975,78 +2155,103 @@ function CorporateTemplate(props: InvoiceDocProps) {
 
 function CreativeTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
-  return (
-    <div className="bg-white text-gray-900 flex">
-      <div className="w-14 sm:w-16 shrink-0 bg-gradient-to-b from-blue-600 via-purple-600 to-fuchsia-500" />
 
-      <div className="flex-1 min-w-0 p-6 md:p-10">
-        <div className="flex justify-between items-start mb-10">
+  return (
+    <div className="flex min-h-full font-sans text-gray-900 bg-white">
+      {/* Vibrant Left Sidebar */}
+      <div className="w-4 md:w-8 shrink-0 bg-gradient-to-b from-blue-600 via-purple-600 to-fuchsia-500" />
+
+      <div className="flex-1 p-8 md:p-12 flex flex-col min-w-0">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-12">
           <div>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight gradient-text leading-none">
+            <h1 className="text-5xl md:text-6xl font-black tracking-tighter gradient-text leading-none">
               INVOICE
             </h1>
-            <p className="text-sm font-mono mt-3 text-gray-500">#{invoiceNumber || "INV-001"}</p>
+            <p className="text-sm font-bold text-gray-400 mt-4 tracking-widest uppercase">
+              #{invoiceNumber || "INV-001"}
+            </p>
           </div>
           <div className="text-right">
             {company.logo && isPro && (
               <img
                 src={company.logo}
                 alt={company.name}
-                className="h-12 max-w-[160px] object-contain mb-2 ml-auto"
+                className="h-16 max-w-[180px] object-contain mb-4 ml-auto"
               />
             )}
-            <p className="font-bold text-base">{company.name}</p>
-            <p className="text-xs text-gray-500 mt-1 whitespace-pre-line">{company.address}</p>
+            <h2 className="font-extrabold text-xl text-gray-900">{company.name}</h2>
+            <p className="text-sm text-gray-500 mt-1 whitespace-pre-line max-w-[200px] ml-auto">
+              {company.address}
+            </p>
+            <div className="mt-2 text-sm text-gray-500 space-y-1">
+              {company.email && <p>{company.email}</p>}
+              {company.phone && <p>{company.phone}</p>}
+            </div>
           </div>
         </div>
 
-        <div className="flex justify-between mb-8">
-          <div>
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Bill To</p>
-            <p className="font-semibold text-base">{clientName || "Client Name"}</p>
-            <p className="text-sm text-gray-600 whitespace-pre-line">{clientAddress || "Client Address"}</p>
+        {/* Client & Meta Details in Boxes */}
+        <div className="grid grid-cols-2 gap-6 mb-12">
+          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+            <p className="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-2">Prepared For</p>
+            <p className="font-bold text-lg text-gray-900">{clientName || "Client Name"}</p>
+            <p className="text-sm text-gray-600 mt-1 whitespace-pre-line">{clientAddress || "Client Address"}</p>
             <p className="text-sm text-gray-600">{clientCity || "Client City"}</p>
           </div>
-          <div className="text-right text-sm space-y-2">
+
+          <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100 flex flex-col justify-center space-y-4">
             <div>
-              <span className="text-gray-500">Issue: </span>
-              <span className="font-medium">{formatDate(invoiceDate)}</span>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Issue Date</p>
+              <p className="font-bold text-gray-900">{formatDate(invoiceDate)}</p>
             </div>
             <div>
-              <span className="text-gray-500">Due: </span>
-              <span className="font-medium">{formatDate(dueDate)}</span>
+              <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">Due Date</p>
+              <p className="font-bold text-gray-900">{formatDate(dueDate)}</p>
             </div>
           </div>
         </div>
 
-        <table className="w-full mb-6">
-          <thead>
-            <tr className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-              <th className="text-left py-3 pl-3 text-xs uppercase tracking-wider font-semibold">Description</th>
-              <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Qty</th>
-              <th className="text-right py-3 text-xs uppercase tracking-wider font-semibold">Rate</th>
-              <th className="text-right py-3 pr-3 text-xs uppercase tracking-wider font-semibold">Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-            <TableRows items={items} currency={currency} />
-          </tbody>
-        </table>
+        {/* Table */}
+        <div className="mb-10">
+          <table className="w-full">
+            <thead>
+              <tr className="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+                <th className="text-left py-4 pl-4 rounded-tl-xl text-[11px] uppercase tracking-[0.15em] font-bold">Description</th>
+                <th className="text-right py-4 text-[11px] uppercase tracking-[0.15em] font-bold w-20">Qty</th>
+                <th className="text-right py-4 text-[11px] uppercase tracking-[0.15em] font-bold w-32">Rate</th>
+                <th className="text-right py-4 pr-4 rounded-tr-xl text-[11px] uppercase tracking-[0.15em] font-bold w-32">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows items={items} currency={currency} borderClass="border-b border-slate-100" />
+            </tbody>
+          </table>
+        </div>
 
-        <div className="flex justify-end mb-8">
-          <div className="w-full sm:w-72 rounded-xl p-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-semibold uppercase tracking-wider">Total</span>
-              <span className="text-2xl font-bold tabular-nums">{formatMoney(total, currency)}</span>
+        {/* Total Section */}
+        <div className="flex justify-end mb-12">
+          <div className="w-full sm:w-80">
+            <div className="flex justify-between py-2 text-sm text-gray-500 mb-2">
+              <span>Subtotal</span>
+              <span>{formatMoney(total, currency)}</span>
+            </div>
+            <div className="flex justify-between items-center bg-gradient-to-r from-blue-600 to-purple-600 text-white p-5 rounded-2xl shadow-lg shadow-blue-500/20">
+              <span className="text-sm font-bold uppercase tracking-wider">Total</span>
+              <span className="text-2xl font-black">{formatMoney(total, currency)}</span>
             </div>
           </div>
         </div>
 
-        <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
-
-        <div className="border-t border-gray-200 pt-6 mt-8 text-center">
-          <p className="text-sm font-medium text-gray-700">Thank you for your business!</p>
-          <p className="text-xs text-gray-500 mt-1">{company.paymentTerms}</p>
+        {/* Footer Details */}
+        <div className="mt-auto pt-8 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-end gap-6">
+          <div className="max-w-xs">
+            <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+          </div>
+          <div className="text-right">
+            <p className="text-sm font-bold text-gray-900">Thank you for your business!</p>
+            <p className="text-xs text-gray-500 mt-1 max-w-[250px] ml-auto">{company.paymentTerms}</p>
+          </div>
         </div>
 
         <InvoiceWatermark isPro={isPro} />
@@ -2057,91 +2262,101 @@ function CreativeTemplate(props: InvoiceDocProps) {
 
 function ElegantTemplate(props: InvoiceDocProps) {
   const { company, isPro, clientName, clientAddress, clientCity, invoiceNumber, invoiceDate, dueDate, currency, items, total } = props;
+
   return (
-    <div className="bg-white text-gray-900 font-serif p-10 md:p-14">
-      <div className="text-center">
-        <h1 className="text-4xl md:text-5xl tracking-[0.15em] text-gray-900">INVOICE</h1>
-        <p className="text-xs tracking-[0.35em] uppercase text-slate-400 mt-3">
-          No. {invoiceNumber || "INV-001"}
-        </p>
-      </div>
-
-      <div className="h-px w-full bg-slate-200 my-10" />
-
-      <div className="grid grid-cols-2 gap-8 mb-10">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400 mb-3">From</p>
-          <p className="text-lg text-gray-900">{company.name}</p>
-          <p className="text-sm text-gray-500 whitespace-pre-line mt-1">{company.address}</p>
-          {company.email && <p className="text-sm text-gray-500 mt-1">{company.email}</p>}
-          {company.phone && <p className="text-sm text-gray-500">{company.phone}</p>}
-        </div>
-        <div className="text-right">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400 mb-3">Bill To</p>
-          <p className="text-lg text-gray-900">{clientName || "Client Name"}</p>
-          <p className="text-sm text-gray-500 whitespace-pre-line mt-1">{clientAddress || "Client Address"}</p>
-          <p className="text-sm text-gray-500">{clientCity || "Client City"}</p>
-          <div className="mt-4 text-sm text-gray-500 space-y-1">
-            <p>Issued {formatDate(invoiceDate)}</p>
-            <p>Due {formatDate(dueDate)}</p>
+    <div className="flex flex-col min-h-full font-serif text-slate-900 bg-white">
+      
+      <div className="p-12 md:p-16 flex-1 flex flex-col">
+        {/* Centered Elegant Header */}
+        <div className="flex flex-col items-center text-center mb-16">
+          {company.logo && isPro && (
+            <img
+              src={company.logo}
+              alt={company.name}
+              className="h-16 max-w-[200px] object-contain mb-6 grayscale opacity-90"
+            />
+          )}
+          <h1 className="text-4xl md:text-5xl tracking-[0.25em] text-slate-800 uppercase font-light">
+            Invoice
+          </h1>
+          <div className="w-16 h-px bg-slate-800 my-6"></div>
+          <h2 className="text-xl tracking-widest text-slate-600 uppercase">{company.name}</h2>
+          <p className="text-sm text-slate-500 mt-2 tracking-wide whitespace-pre-line">
+            {company.address}
+          </p>
+          <div className="flex gap-4 mt-2 text-sm text-slate-500 tracking-wide">
+            {company.email && <span>{company.email}</span>}
+            {company.email && company.phone && <span>•</span>}
+            {company.phone && <span>{company.phone}</span>}
           </div>
         </div>
-      </div>
 
-      <table className="w-full mb-8">
-        <thead>
-          <tr className="border-b border-slate-200">
-            <th className="text-left py-3 text-[11px] uppercase tracking-[0.15em] font-medium text-slate-400">Description</th>
-            <th className="text-right py-3 text-[11px] uppercase tracking-[0.15em] font-medium text-slate-400">Qty</th>
-            <th className="text-right py-3 text-[11px] uppercase tracking-[0.15em] font-medium text-slate-400">Rate</th>
-            <th className="text-right py-3 text-[11px] uppercase tracking-[0.15em] font-medium text-slate-400">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <tr key={item.id} className="border-b border-slate-100">
-              <td className="py-4 text-sm">
-                {item.description || <span className="text-gray-300 italic">(no description)</span>}
-              </td>
-              <td className="py-4 text-sm text-right tabular-nums">{item.quantity}</td>
-              <td className="py-4 text-sm text-right tabular-nums">{formatMoney(item.rate, currency)}</td>
-              <td className="py-4 text-sm text-right tabular-nums">{formatMoney(item.quantity * item.rate, currency)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <div className="flex justify-end mb-10">
-        <div className="w-full sm:w-72">
-          <div className="flex justify-between items-baseline pt-4 border-t border-slate-200">
-            <span className="text-sm uppercase tracking-[0.2em] text-slate-400">Total</span>
-            <span className="text-2xl text-gray-900 tabular-nums">{formatMoney(total, currency)}</span>
+        {/* Meta Details */}
+        <div className="flex justify-between items-end mb-12 border-b border-slate-200 pb-8">
+          <div>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mb-3">Billed To</p>
+            <p className="text-lg font-medium text-slate-800">{clientName || "Client Name"}</p>
+            <p className="text-sm text-slate-500 mt-1 whitespace-pre-line tracking-wide">{clientAddress || "Client Address"}</p>
+            <p className="text-sm text-slate-500 tracking-wide">{clientCity || "Client City"}</p>
+          </div>
+          <div className="text-right text-sm space-y-2 tracking-widest">
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase block mb-1">Reference</span>
+              <span className="font-medium text-slate-800">{invoiceNumber || "INV-001"}</span>
+            </div>
+            <div>
+              <span className="text-slate-400 text-[10px] uppercase block mb-1">Date</span>
+              <span className="font-medium text-slate-800">{formatDate(invoiceDate)}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      {company.bankName || company.bankAccount ? (
-        <div className="mb-8 py-4 border-t border-slate-200">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400 mb-2">Payment Details</p>
-          {company.bankName && (
-            <p className="text-sm text-gray-600">
-              Bank: <span className="text-gray-900">{company.bankName}</span>
-            </p>
-          )}
-          {company.bankAccount && (
-            <p className="text-sm text-gray-600">
-              Account: <span className="font-mono text-gray-900">{company.bankAccount}</span>
-            </p>
-          )}
+        {/* Table */}
+        <div className="mb-12">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-slate-800">
+                <th className="text-left py-4 text-xs uppercase tracking-[0.15em] font-semibold text-slate-800">Description</th>
+                <th className="text-right py-4 text-xs uppercase tracking-[0.15em] font-semibold text-slate-800 w-20">Qty</th>
+                <th className="text-right py-4 text-xs uppercase tracking-[0.15em] font-semibold text-slate-800 w-32">Rate</th>
+                <th className="text-right py-4 text-xs uppercase tracking-[0.15em] font-semibold text-slate-800 w-32">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <TableRows items={items} currency={currency} borderClass="border-b border-slate-100" />
+            </tbody>
+          </table>
         </div>
-      ) : null}
 
-      <div className="text-center pt-8">
-        <p className="text-sm text-gray-600 italic">Thank you for your business.</p>
-        <p className="text-xs text-slate-400 mt-2">{company.paymentTerms}</p>
+        {/* Total Section */}
+        <div className="flex justify-end mb-16">
+          <div className="w-72">
+            <div className="flex justify-between py-2 text-sm text-slate-500 tracking-wide mb-2">
+              <span>Subtotal</span>
+              <span>{formatMoney(total, currency)}</span>
+            </div>
+            <div className="flex justify-between items-center py-4 border-t border-slate-800">
+              <span className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-800">Total Due</span>
+              <span className="text-xl font-medium tracking-wide text-slate-900">{formatMoney(total, currency)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer Details */}
+        <div className="mt-auto pt-8 border-t border-slate-200">
+          <div className="flex justify-between items-start">
+            <div className="max-w-xs">
+              <PaymentDetailsBlock bankName={company.bankName} bankAccount={company.bankAccount} />
+            </div>
+            <div className="text-right max-w-xs">
+              <p className="text-xs uppercase tracking-widest text-slate-800 mb-2">Notes</p>
+              <p className="text-xs text-slate-500 leading-relaxed tracking-wide">{company.paymentTerms}</p>
+            </div>
+          </div>
+        </div>
+
+        <InvoiceWatermark isPro={isPro} />
       </div>
-
-      <InvoiceWatermark isPro={isPro} />
     </div>
   );
 }

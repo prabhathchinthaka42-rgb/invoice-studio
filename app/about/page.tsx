@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { Zap, Lock, Hand, Triangle, Atom, Palette, Rocket, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -92,7 +93,7 @@ export default function AboutPage() {
             {/* Value 1 */}
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">⚡</span>
+                <Zap className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Speed Matters</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
@@ -104,7 +105,7 @@ export default function AboutPage() {
             {/* Value 2 */}
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">🔒</span>
+                <Lock className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Privacy by Default</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
@@ -116,7 +117,7 @@ export default function AboutPage() {
             {/* Value 3 */}
             <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
               <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <span className="text-2xl">✋</span>
+                <Hand className="w-6 h-6 text-white" />
               </div>
               <h3 className="text-lg font-semibold mb-2">Honest Pricing</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
@@ -139,16 +140,16 @@ export default function AboutPage() {
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[
-                { name: "Next.js", icon: "▲" },
-                { name: "React", icon: "⚛" },
-                { name: "TypeScript", icon: "TS" },
-                { name: "Tailwind", icon: "🎨" },
+                { name: "Next.js", icon: <Triangle className="w-6 h-6 mb-2 mx-auto text-white" /> },
+                { name: "React", icon: <Atom className="w-6 h-6 mb-2 mx-auto text-cyan-400" /> },
+                { name: "TypeScript", icon: <span className="text-lg font-bold mb-2 block text-blue-500">TS</span> },
+                { name: "Tailwind", icon: <Palette className="w-6 h-6 mb-2 mx-auto text-teal-400" /> },
               ].map((tech) => (
                 <div
                   key={tech.name}
                   className="bg-white/5 border border-white/10 rounded-lg p-4 text-center hover:bg-white/10 transition-colors"
                 >
-                  <div className="text-2xl mb-2">{tech.icon}</div>
+                  <div>{tech.icon}</div>
                   <div className="text-sm font-medium text-slate-300">
                     {tech.name}
                   </div>
@@ -172,7 +173,7 @@ export default function AboutPage() {
             />
           </div>
             <h2 className="text-2xl font-bold mb-2 tracking-tight">
-              Hi, I'm Chinthaka 👋
+              Hi, I'm Chinthaka <Hand className="inline-block w-5 h-5 ml-1 text-yellow-500" />
             </h2>
             <p className="text-sm text-blue-400 mb-4">Founder & Developer</p>
             <p className="text-slate-400 leading-relaxed max-w-xl mx-auto">
@@ -185,7 +186,7 @@ export default function AboutPage() {
                 href="mailto:prabhathchinthaka42@gmail.com"
                 className="px-4 py-2 bg-white/10 border border-white/20 rounded-lg hover:bg-white/20 transition-colors"
               >
-                📧 prabhathchinthaka42@gmail.com
+                <><Mail className="w-4 h-4 mr-2 inline" /> prabhathchinthaka42@gmail.com</>
               </a>
             </div>
           </div>
@@ -203,7 +204,7 @@ export default function AboutPage() {
             href="/app"
             className="inline-block px-8 py-4 bg-white text-slate-900 font-semibold rounded-lg hover:bg-blue-50 transition-all hover:scale-105 shadow-2xl shadow-blue-500/30"
           >
-            🚀 Open Invoice Studio
+            <><Rocket className="w-5 h-5 mr-2 inline" /> Open Invoice Studio</>
           </Link>
         </section>
 
