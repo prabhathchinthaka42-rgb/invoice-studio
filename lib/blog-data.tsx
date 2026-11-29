@@ -212,6 +212,10 @@ export const BLOG_POSTS: BlogPost[] = [
         </ul>
 
         <p className="mt-8 font-medium">
+          Are you a consultant or agency? Check out our dedicated <Link href="/professional-services-invoice-generator" className="text-blue-400 hover:underline">Professional Services Invoice Generator</Link> to see how to bill your high-end clients.
+        </p>
+
+        <p className="mt-4 font-medium">
           Ready to send your first professional service invoice? Our free tool sets up your company details once and lets you generate invoices in seconds.
         </p>
       </div>
@@ -447,6 +451,9 @@ export const BLOG_POSTS: BlogPost[] = [
       <div className="space-y-6 text-slate-300">
         <p className="text-lg">
           If you are a freelancer, your invoice is more than just a request for money. It is a legal document, a reflection of your professionalism, and the final step in getting paid for your hard work.
+        </p>
+        <p>
+          <Link href="/free-invoice-generator-for-freelancers" className="text-blue-400 hover:underline font-medium">Try our free invoice generator for freelancers</Link> if you want to automate this process completely.
         </p>
         <p>
           However, creating a professional invoice from scratch every time is a waste of your billable hours. That is why using a standardized <strong>freelance invoice template</strong> is essential.

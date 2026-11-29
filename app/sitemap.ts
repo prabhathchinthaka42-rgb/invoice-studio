@@ -6,11 +6,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const currentDate = new Date().toISOString();
 
   // අපේ ප්‍රධාන පිටු
-  const routes = ["", "/about", "/pricing", "/contact", "/blog", "/free-invoice-generator-for-freelancers"].map((route) => ({
+  const routes = ["", "/about", "/pricing", "/contact", "/blog", "/free-invoice-generator-for-freelancers", "/professional-services-invoice-generator"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: currentDate,
     changeFrequency: route === "" || route === "/blog" ? "weekly" : "monthly" as any,
-    priority: route === "" ? 1.0 : route === "/pricing" || route === "/free-invoice-generator-for-freelancers" ? 0.9 : 0.8,
+    priority: route === "" ? 1.0 : route === "/pricing" || route.includes("invoice-generator") ? 0.9 : 0.8,
   }));
 
   // බ්ලොග් පෝස්ට් ඔක්කොම ඉබේම හදාගන්නවා
