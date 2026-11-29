@@ -14,7 +14,7 @@ export type PlanLimits = {
 export const PLAN_LIMITS: Record<Plan, PlanLimits> = {
   free: {
     invoicesPerMonth: 5,
-    watermark: true,
+    watermark: false,
     customBrandColor: false,
     logoUpload: false,
     toolsTabAccess: false,

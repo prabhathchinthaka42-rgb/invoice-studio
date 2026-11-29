@@ -768,8 +768,6 @@ export default function Home() {
       )
       .join("\n\n");
 
-    const watermark = !isPro ? "\n\n— Made with Invoice Studio —" : "";
-
     const text = `🧾 INVOICE #${invoiceNumber || "INV-001"}
 
 From: ${company.name}
@@ -785,7 +783,7 @@ TOTAL: ${formatMoney(total, currency)}
 Issue Date: ${formatDate(invoiceDate)}
 Due Date: ${formatDate(dueDate)}
 
-${company.paymentTerms}${watermark}`;
+${company.paymentTerms}`;
 
     await navigator.clipboard.writeText(text);
     setCopied(true);
@@ -1670,21 +1668,6 @@ function PaymentDetailsBlock({
   );
 }
 
-function InvoiceWatermark({ isPro }: { isPro: boolean }) {
-  if (isPro) return null;
-  return (
-    <div className="mt-6 pt-3 border-t border-dashed border-gray-300 text-center">
-      <p className="text-[10px] text-gray-400 font-medium tracking-wide">
-        Made with{" "}
-        <span className="font-semibold text-gray-500">
-          🧾 Invoice Studio
-        </span>{" "}
-        · Upgrade to remove
-      </p>
-    </div>
-  );
-}
-
 function TableRows({
   items,
   currency,
@@ -1819,7 +1802,6 @@ function ClassicTemplate(props: InvoiceDocProps) {
           </div>
         </div>
 
-        <InvoiceWatermark isPro={isPro} />
       </div>
     </div>
   );
@@ -1930,7 +1912,6 @@ function ModernTemplate(props: InvoiceDocProps) {
           </div>
         </div>
 
-        <InvoiceWatermark isPro={isPro} />
       </div>
     </div>
   );
@@ -2037,8 +2018,6 @@ function MinimalTemplate(props: InvoiceDocProps) {
           <p className="text-xs text-gray-500 mt-2 max-w-[200px] ml-auto leading-relaxed">{company.paymentTerms}</p>
         </div>
       </div>
-
-      <InvoiceWatermark isPro={isPro} />
     </div>
   );
 }
@@ -2146,8 +2125,6 @@ function CorporateTemplate(props: InvoiceDocProps) {
             <p className="text-xs text-gray-500 mt-1 max-w-[250px] ml-auto leading-relaxed">{company.paymentTerms}</p>
           </div>
         </div>
-
-        <InvoiceWatermark isPro={isPro} />
       </div>
     </div>
   );
@@ -2254,7 +2231,6 @@ function CreativeTemplate(props: InvoiceDocProps) {
           </div>
         </div>
 
-        <InvoiceWatermark isPro={isPro} />
       </div>
     </div>
   );
@@ -2355,7 +2331,7 @@ function ElegantTemplate(props: InvoiceDocProps) {
           </div>
         </div>
 
-        <InvoiceWatermark isPro={isPro} />
+
       </div>
     </div>
   );
