@@ -816,7 +816,7 @@ ${company.paymentTerms}`;
     : PRIMARY_BTN;
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 relative overflow-hidden">
+    <div className="min-h-screen bg-slate-900 text-slate-100 relative overflow-x-clip">
       <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-600 rounded-full blur-[140px] opacity-10 animate-pulse pointer-events-none" />
       <div className="absolute top-1/3 right-1/4 w-[500px] h-[500px] bg-blue-600 rounded-full blur-[120px] opacity-10 pointer-events-none" />
       <div className="absolute bottom-0 left-1/2 w-[500px] h-[500px] bg-indigo-600 rounded-full blur-[130px] opacity-10 pointer-events-none" />
@@ -1247,7 +1247,8 @@ ${company.paymentTerms}`;
           </div>
 
           {/* RIGHT: Invoice Document Preview */}
-          <Card className="bg-slate-900/50 backdrop-blur-xl border-slate-800 shadow-2xl p-4 sm:p-6">
+          <div className="sticky top-6 self-start w-full">
+            <Card className="bg-slate-900/50 backdrop-blur-xl border-slate-800 shadow-2xl p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
               <h2 className="flex items-center text-sm font-semibold uppercase tracking-wider text-slate-400">
                 <Eye className="w-4 h-4 mr-2" />
@@ -1325,6 +1326,7 @@ ${company.paymentTerms}`;
               </div>
             </div>
           </Card>
+          </div>
         </div>
 
         {/* Invoice History */}
