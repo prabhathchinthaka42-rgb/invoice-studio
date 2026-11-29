@@ -277,6 +277,7 @@ export default function Home() {
   const [generatingPDF, setGeneratingPDF] = useState(false);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{ title: string; desc: string; onConfirm: () => void } | null>(null);
+  const [showDownloadSuccess, setShowDownloadSuccess] = useState(false);
 
   // Derived Values
   const isPro = company.plan === "pro";
@@ -755,6 +756,11 @@ export default function Home() {
       
       pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
       pdf.save(`${invoiceNumber || "invoice"}.pdf`);
+      
+      // PDF එක බාගත්තට පස්සේ Success Message එක පෙන්නන්න
+      setShowDownloadSuccess(true);
+      setTimeout(() => setShowDownloadSuccess(false), 6000);
+      
     } catch (err: any) {
       console.error("PDF generation failed:", err);
       setError(err?.message || "Failed to generate PDF. Please try again.");
@@ -1448,6 +1454,42 @@ ${company.paymentTerms}`;
           />
         </div>
       </div>
+
+      {/* Download Success Toast */}
+      {showDownloadSuccess && (
+        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 fade-in duration-300">
+          <div className="bg-slate-900 border border-emerald-500/30 rounded-xl shadow-2xl p-4 flex items-start gap-4 max-w-sm">
+            <div className="bg-emerald-500/20 p-2 rounded-full shrink-0">
+              <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <h4 className="text-white font-semibold text-sm">Invoice Downloaded!</h4>
+              <p className="text-slate-400 text-xs mt-1">
+                {isPro 
+                  ? "Your professional invoice is ready to be sent." 
+                  : `You have ${remaining} free invoices left this month. Upgrade to Pro for unlimited invoices and custom branding.`}
+              </p>
+              {!isPro && remaining <= 2 && (
+                <button 
+                  onClick={() => {
+                    setShowDownloadSuccess(false);
+                    setShowUpgradeModal(true);
+                  }}
+                  className="text-emerald-400 text-xs font-semibold mt-2 hover:underline"
+                >
+                  Upgrade to Pro →
+                </button>
+              )}
+            </div>
+            <button 
+              onClick={() => setShowDownloadSuccess(false)} 
+              className="text-slate-500 hover:text-white ml-auto"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       {showSettings && (
