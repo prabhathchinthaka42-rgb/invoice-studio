@@ -3,6 +3,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Rocket, Zap, Lock, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 
 
@@ -85,16 +86,29 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* App Preview Image */}
-          <div className="mt-10 relative mx-auto max-w-4xl px-4">
-            {/* ඉමේජ් එක වටේට එන ලස්සන Glow එක */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-20 pointer-events-none"></div>
+          {/* App Preview Image (Mockup) */}
+          <div className="mt-16 relative mx-auto max-w-5xl px-4">
+            {/* Background Glow */}
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl blur-2xl opacity-20 pointer-events-none"></div>
             
-            <div className="relative bg-slate-900 border border-white/10 rounded-2xl p-2 shadow-2xl">
+            {/* Browser Window Frame */}
+            <div className="relative bg-slate-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden">
+              {/* Window Top Bar */}
+              <div className="bg-slate-950/80 px-4 py-3 border-b border-white/10 flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                <div className="w-3 h-3 rounded-full bg-green-500/80"></div>
+                <div className="ml-4 bg-white/5 rounded-md px-3 py-1 text-xs text-slate-500 flex-1 max-w-sm flex items-center gap-2">
+                  <Lock className="w-3 h-3" />
+                  invoice-studio.app/app
+                </div>
+              </div>
+              
+              {/* Image Content */}
               <img
-                src="/app-preview.png" // ඔබ සේව් කරපු ඉමේජ් එකේ නම මෙතන දාන්න
+                src="/app-preview.png" 
                 alt="Invoice Studio App Interface"
-                className="rounded-xl w-full object-cover border border-white/5"
+                className="w-full object-cover"
               />
             </div>
           </div>
@@ -131,38 +145,44 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Zap className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Lightning Fast</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Set up your company once. Generate professional invoices in
-                under 5 seconds — no forms to refill, no data to re-enter.
-              </p>
-            </div>
+            <Card className="group bg-slate-900/50 backdrop-blur-sm border-slate-800 hover:bg-slate-800/50 hover:border-slate-700 transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Zap className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2 text-white">Lightning Fast</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Set up your company once. Generate professional invoices in
+                  under 5 seconds — no forms to refill, no data to re-enter.
+                </p>
+              </CardContent>
+            </Card>
 
-            <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Lock className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Privacy First</h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
-                Your data stays in your browser. No tracking, no selling your
-                information — complete control over your business data.
-              </p>
-            </div>
+            <Card className="group bg-slate-900/50 backdrop-blur-sm border-slate-800 hover:bg-slate-800/50 hover:border-slate-700 transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <Lock className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2 text-white">Privacy First</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Your data stays in your browser. No tracking, no selling your
+                  information — complete control over your business data.
+                </p>
+              </CardContent>
+            </Card>
 
-            <div className="group bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:bg-white/10 hover:border-white/20 transition-all hover:-translate-y-1">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <FileText className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-lg font-semibold mb-2">Instant PDF</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Beautiful, professional PDFs generated instantly in your browser.
-                Download, share, or copy as text — ready for WhatsApp or email.
-              </p>
-            </div>
+            <Card className="group bg-slate-900/50 backdrop-blur-sm border-slate-800 hover:bg-slate-800/50 hover:border-slate-700 transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-6">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <FileText className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-lg font-semibold mb-2 text-white">Instant PDF</h3>
+                <p className="text-sm text-slate-400 leading-relaxed">
+                  Beautiful, professional PDFs generated instantly in your browser.
+                  Download, share, or copy as text — ready for WhatsApp or email.
+                </p>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
