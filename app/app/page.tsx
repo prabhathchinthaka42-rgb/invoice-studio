@@ -510,11 +510,17 @@ export default function Home() {
       setShowAuthModal(true);
       return;
     }
-    if (!confirm("Are you sure you want to delete this service?")) return;
-    const res = await deleteService(id);
-    if (res.success) {
-      setServices(services.filter(s => s.id !== id));
-    }
+    
+    setConfirmDialog({
+      title: "Delete Service?",
+      desc: "Are you sure you want to delete this service? This action cannot be undone.",
+      onConfirm: async () => {
+        const res = await deleteService(id);
+        if (res.success) {
+          setServices(services.filter(s => s.id !== id));
+        }
+      }
+    });
   };
 
   const saveCompany = async (newCompany: CompanyInfo) => {
