@@ -21,6 +21,13 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   canCreateInvoice,
   countInvoicesThisMonth,
   getLimitMessage,
@@ -1541,65 +1548,56 @@ ${company.paymentTerms}`;
         />
       )}
 
-      {showUpgradeModal && (
-        <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50"
-          onClick={() => setShowUpgradeModal(false)}
-        >
-          <div
-            className="bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl max-w-md w-full p-8 text-center animate-fade-in-up"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-500/30">
-              <Crown className="w-10 h-10 text-white" />
+      <Dialog open={showUpgradeModal} onOpenChange={setShowUpgradeModal}>
+        <DialogContent className="sm:max-w-md bg-slate-900 border-slate-800 text-white p-0 overflow-hidden">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-center">
+            <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+              <Crown className="w-8 h-8 text-white" />
             </div>
+            <DialogTitle className="text-2xl font-bold text-white">
+              Upgrade to Pro
+            </DialogTitle>
+            <DialogDescription className="text-blue-100 mt-2">
+              You've used all 5 free invoices this month. Upgrade to get unlimited invoices and premium features.
+            </DialogDescription>
+          </div>
 
-            <h2 className="text-2xl font-bold text-white mb-2">
-              You've reached your limit
-            </h2>
-            <p className="text-slate-400 mb-6">
-              The Free plan allows up to 5 invoices per month. You have reached your limit!
-            </p>
+          <div className="p-6">
+            <ul className="space-y-3 text-sm text-slate-300 mb-6">
+              <li className="flex items-center gap-3">
+                <div className="bg-emerald-500/20 p-1 rounded-full"><Check className="w-3.5 h-3.5 text-emerald-400" /></div>
+                <span><strong>Unlimited invoices</strong> - Never worry about limits again</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="bg-emerald-500/20 p-1 rounded-full"><Check className="w-3.5 h-3.5 text-emerald-400" /></div>
+                <span><strong>Company Logo</strong> - Make your invoices look official</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="bg-emerald-500/20 p-1 rounded-full"><Check className="w-3.5 h-3.5 text-emerald-400" /></div>
+                <span><strong>Custom Brand Colors</strong> - Match your invoice to your brand</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <div className="bg-emerald-500/20 p-1 rounded-full"><Check className="w-3.5 h-3.5 text-emerald-400" /></div>
+                <span><strong>Extra Tools</strong> - Access Quote Generator & Receipt Maker</span>
+              </li>
+            </ul>
 
-            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-slate-700 rounded-xl p-4 mb-6 text-left">
-              <p className="flex items-center text-sm font-semibold text-white mb-3">
-                <Crown className="w-4 h-4 mr-2 text-purple-400" />
-                What you get with Pro:
-              </p>
-              <ul className="space-y-2 text-sm text-slate-300">
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Unlimited invoices
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> No watermark
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Custom brand colors
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Company logo
-                </li>
-                <li className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> Tools tab access
-                </li>
-              </ul>
-            </div>
-
-            <button
+            <Button
               onClick={handleUpgrade}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 hover:scale-[1.02] transition-all shadow-lg shadow-blue-600/30 mb-2"
+              className="w-full py-6 text-base font-bold bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-600/25 mb-3"
             >
-              Upgrade to Pro — $5/month
-            </button>
-            <button
+              Upgrade for $5/month
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => setShowUpgradeModal(false)}
-              className="w-full py-2 text-slate-400 hover:text-white text-sm transition-colors"
+              className="w-full text-slate-400 hover:text-white hover:bg-slate-800"
             >
               Maybe later
-            </button>
+            </Button>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
 
       {clientToDelete && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
