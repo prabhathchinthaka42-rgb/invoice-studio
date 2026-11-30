@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import CompanySettings, { type CompanyInfo } from "@/components/CompanySettings";
-import { Crown, LogIn, Wrench, Settings, Plus, Save, Check, Lock, Sparkles, Zap, Trash2, X, Copy, Download, FolderOpen, CheckCircle2, Circle, AlertTriangle, Eye } from "lucide-react";
+import { Crown, LogIn, Wrench, Settings, Plus, ArrowRight, Save, Check, Lock, Sparkles, Zap, Trash2, X, Copy, Download, FolderOpen, CheckCircle2, Circle, AlertTriangle, Eye } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -278,6 +278,7 @@ export default function Home() {
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [confirmDialog, setConfirmDialog] = useState<{ title: string; desc: string; onConfirm: () => void } | null>(null);
   const [showDownloadSuccess, setShowDownloadSuccess] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   // Derived Values
   const isPro = company.plan === "pro";
@@ -368,6 +369,17 @@ export default function Home() {
     };
     load();
   }, []);
+
+  // අලුත් යූසර් කෙනෙක් නම් (Invoices 0 නම් සහ Load වෙලා නම්) Welcome එක පෙන්නන්න
+  useEffect(() => {
+    if (isLoaded && savedInvoices.length === 0) {
+      const hasSeenWelcome = localStorage.getItem("hasSeenWelcome");
+      if (!hasSeenWelcome) {
+        setShowWelcome(true);
+        localStorage.setItem("hasSeenWelcome", "true");
+      }
+    }
+  }, [isLoaded, savedInvoices]);
 
   useEffect(() => {
     if (user) {
@@ -940,6 +952,31 @@ ${company.paymentTerms}`;
             </button>
           </div>
         </header>
+
+        {/* Welcome Banner for New Users */}
+        {showWelcome && (
+          <div className="mb-6 p-5 bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30 rounded-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 backdrop-blur-md relative overflow-hidden animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+            <div className="flex items-start gap-4">
+              <div className="bg-blue-500/20 p-2 rounded-full shrink-0 mt-1 md:mt-0">
+                <Sparkles className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <h3 className="text-white font-semibold">Welcome to Invoice Studio! 🎉</h3>
+                <p className="text-sm text-slate-300 mt-1">
+                  Creating your first invoice is simple. Just fill in your client details, add your items, and click "Download PDF". 
+                  Your company details are already saved from Settings.
+                </p>
+              </div>
+            </div>
+            <button 
+              onClick={() => setShowWelcome(false)}
+              className="text-sm font-medium bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
+            >
+              Got it, let's go!
+            </button>
+          </div>
+        )}
 
         {error && (
           <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex justify-between items-center backdrop-blur-md animate-fade-in-up">
