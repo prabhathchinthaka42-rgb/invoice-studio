@@ -36,6 +36,7 @@ import {
 import type { User } from "@supabase/supabase-js";
 import { saveClient, getClients, deleteClient } from "@/lib/actions/clients";
 import { getServices, saveService, deleteService } from "@/lib/actions/services";
+import { track } from "@vercel/analytics";
 
 // ============================================
 // Types
@@ -442,6 +443,9 @@ export default function Home() {
       return;
     }
 
+    // Vercel Analytics සඳහා Event එක (Checkout Start)
+    track("Pro_Checkout_Started");
+
     try {
       const response = await fetch("/api/checkout", {
         method: "POST",
@@ -776,6 +780,12 @@ export default function Home() {
       pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
       pdf.save(`${invoiceNumber || "invoice"}.pdf`);
       
+      // Vercel Analytics සඳහා Event එක
+      track("Invoice_Downloaded", { 
+        template: templateStyle, 
+        is_pro: isPro 
+      });
+
       // PDF එක බාගත්තට පස්සේ Success Message එක පෙන්නන්න
       setShowDownloadSuccess(true);
       setTimeout(() => setShowDownloadSuccess(false), 6000);
