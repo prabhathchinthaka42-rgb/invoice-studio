@@ -4,6 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { UserPlus, Mail, Lock, CheckCircle2, ArrowLeft } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -12,13 +17,12 @@ export default function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false); // ⭐ NEW: Success UI එක පෙන්නන්න
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    // Validation
     if (!email.trim() || !password.trim()) {
       setError("Email and password are required");
       return;
@@ -50,11 +54,9 @@ export default function SignupPage() {
 
       if (data.user) {
         if (data.session) {
-          // Auto-login (for cases where confirm email is off)
           router.push("/app");
           router.refresh();
         } else {
-          // Email confirmation required — Show custom success UI
           setShowSuccess(true); 
         }
       }
@@ -66,150 +68,133 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden">
-      {/* Background orbs */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-600 rounded-full blur-[140px] opacity-25 animate-pulse" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-600 rounded-full blur-[120px] opacity-25" />
+    <div className="min-h-screen bg-slate-950 text-white relative overflow-hidden flex items-center justify-center p-6">
+      {/* Background Orbs */}
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-purple-600 rounded-full blur-[140px] opacity-20 animate-pulse pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-blue-600 rounded-full blur-[120px] opacity-20 pointer-events-none" />
 
-      {/* Grid pattern */}
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
-        }}
-      />
+      <div className="relative z-10 w-full max-w-md">
+        {/* Logo */}
+        <Link href="/" className="flex items-center justify-center gap-2 mb-8 group">
+          <img 
+            src="/logo.png" 
+            alt="Invoice Studio" 
+            className="h-20 w-auto object-contain group-hover:scale-105 transition-transform" 
+          />
+        </Link>
 
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-6">
-        <div className="w-full max-w-md">
-          {/* Logo */}
-          <Link
-            href="/"
-            className="flex items-center justify-center gap-2 mb-8 group"
-          >
-            <span className="text-3xl group-hover:scale-110 transition-transform">
-              🧾
-            </span>
-            <span className="font-bold text-xl tracking-tight">
-              Invoice Studio
-            </span>
-          </Link>
-
-          {/* Card */}
-          <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-8">
-            {showSuccess ? (
-              // ⭐ Success UI
-              <div className="text-center py-6">
-                <div className="w-20 h-20 bg-green-500/10 border border-green-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <span className="text-4xl text-green-400">✓</span>
-                </div>
-                <h1 className="text-2xl font-bold mb-2">Check your inbox</h1>
-                <p className="text-sm text-slate-400 mb-6 leading-relaxed">
-                  We've sent a confirmation link to <br />
-                  <strong className="text-white">{email}</strong>.<br /><br />
-                  Please click the link to verify your account and sign in.
-                </p>
-                <Link
-                  href="/login"
-                  className="inline-block w-full py-3 bg-white text-slate-900 font-semibold rounded-lg hover:bg-blue-50 transition-all"
-                >
-                  Go to Login
-                </Link>
+        <Card className="bg-slate-900/80 backdrop-blur-md border-slate-800 shadow-2xl">
+          {showSuccess ? (
+            <div className="p-8 text-center">
+              <div className="w-20 h-20 bg-emerald-500/10 border border-emerald-500/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <CheckCircle2 className="w-10 h-10 text-emerald-400" />
               </div>
-            ) : (
-              // ⭐ Original Form UI
-              <>
-                <div className="text-center mb-6">
-                  <h1 className="text-2xl font-bold mb-2">Create your account</h1>
-                  <p className="text-sm text-slate-400">
-                    Free to start. No credit card required.
-                  </p>
-                </div>
-
+              <CardTitle className="text-2xl font-bold mb-2">Check your inbox</CardTitle>
+              <p className="text-sm text-slate-400 mb-8 leading-relaxed">
+                We've sent a confirmation link to <br />
+                <strong className="text-white">{email}</strong>.<br /><br />
+                Please click the link to verify your account and sign in.
+              </p>
+              <Button asChild className="w-full bg-white text-slate-900 hover:bg-blue-50">
+                <Link href="/login">Go to Login</Link>
+              </Button>
+            </div>
+          ) : (
+            <>
+              <CardHeader className="space-y-1 text-center pb-6">
+                <CardTitle className="text-2xl font-bold">Create your account</CardTitle>
+                <CardDescription className="text-slate-400">
+                  Free to start. No credit card required.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
                 <form onSubmit={handleSignup} className="space-y-4">
-              {/* Email */}
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-                />
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-slate-300">Email</Label>
+                    <div className="relative">
+                      <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        autoComplete="email"
+                        className="pl-10 bg-slate-950/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-blue-500"
+                      />
+                    </div>
+                  </div>
 
-              {/* Password */}
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  autoComplete="new-password"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-                />
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password" className="text-slate-300">Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                      <Input
+                        id="password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="At least 6 characters"
+                        autoComplete="new-password"
+                        className="pl-10 bg-slate-950/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-blue-500"
+                      />
+                    </div>
+                  </div>
 
-              {/* Confirm Password */}
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Confirm Password
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  autoComplete="new-password"
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-                />
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmPassword" className="text-slate-300">Confirm Password</Label>
+                    <div className="relative">
+                      <Lock className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+                      <Input
+                        id="confirmPassword"
+                        type="password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Re-enter password"
+                        autoComplete="new-password"
+                        className="pl-10 bg-slate-950/50 border-slate-700 text-white placeholder:text-slate-500 focus-visible:ring-blue-500"
+                      />
+                    </div>
+                  </div>
 
-              {/* Error */}
-              {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                  <p className="text-sm text-red-400">{error}</p>
-                </div>
-              )}
+                  {error && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                      <p className="text-sm text-red-400">{error}</p>
+                    </div>
+                  )}
 
-              {/* Submit */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 bg-white text-slate-900 font-semibold rounded-lg hover:bg-blue-50 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? "Creating account..." : "Create account"}
-              </button>
-            </form>
-          </>
-        )}
-
-            {/* Login link */}
-            <p className="text-center text-sm text-slate-400 mt-6">
-              Already have an account?{" "}
-              <Link
-                href="/login"
-                className="text-blue-400 hover:text-blue-300 font-medium"
-              >
-                Sign in
-              </Link>
-            </p>
-          </div>
-
-          {/* Back to home */}
-          <p className="text-center text-sm text-slate-500 mt-6">
-            <Link href="/" className="hover:text-white transition-colors">
-              ← Back to home
-            </Link>
-          </p>
-        </div>
+                  <Button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg shadow-blue-600/25 h-11"
+                  >
+                    {loading ? (
+                      <div className="flex items-center gap-2">
+                        <div className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Creating account...
+                      </div>
+                    ) : (
+                      <>
+                        <UserPlus className="w-4 h-4 mr-2" /> Create account
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </CardContent>
+              <CardFooter className="flex flex-col gap-4 text-center pb-6">
+                <p className="text-sm text-slate-400">
+                  Already have an account?{" "}
+                  <Link href="/login" className="text-blue-400 hover:text-blue-300 font-medium">
+                    Sign in
+                  </Link>
+                </p>
+                <Link href="/" className="text-sm text-slate-500 hover:text-white transition-colors flex items-center justify-center gap-1">
+                  <ArrowLeft className="w-3 h-3" /> Back to home
+                </Link>
+              </CardFooter>
+            </>
+          )}
+        </Card>
       </div>
     </div>
   );
